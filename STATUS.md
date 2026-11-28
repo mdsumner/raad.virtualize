@@ -233,9 +233,11 @@ Upstream:
   `fix/geozarr-0.10` pull request is not opened.
 - Overviews in Portolan: no raad store's pyramid reaches it (ESA CCI draws
   from zoom 4, "no overviews"). Three readers stand between the store and
-  the draw (LEDGER, 2026-11-28): deck.gl-zarr (deck.gl-raster) needs each
-  level's own spatial dimension names, which the `multiscales` README
-  allows per level; geozarr needs to keep them; portolan-browser needs to
+  the draw (LEDGER, 2026-11-28): deck.gl-zarr (deck.gl-raster) needs to
+  accept levels whose y and x names differ while their other names (time)
+  and the y, x positions match, taking each level's names from its own
+  `spatial:dimensions` (which the `multiscales` README allows per level)
+  or by position; geozarr needs to keep them; portolan-browser needs to
   draw the `multiscales` of the variable's group when the variable is a
   level of it. Then a store can declare one root `multiscales` over its
   sibling level arrays (a byterefs decision; one pyramid per group, so
