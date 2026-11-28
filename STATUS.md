@@ -231,6 +231,17 @@ Upstream:
   on the fork branch `chore/hold-deck-gl-raster-0.10`, `f2d0b58c`) and the
   geozarr issue, with their check scripts. None is filed, and the
   `fix/geozarr-0.10` pull request is not opened.
+- Overviews in Portolan: no raad store's pyramid reaches it (ESA CCI draws
+  from zoom 4, "no overviews"). Three readers stand between the store and
+  the draw (LEDGER, 2026-11-28): deck.gl-zarr (deck.gl-raster) needs each
+  level's own spatial dimension names, which the `multiscales` README
+  allows per level; geozarr needs to keep them; portolan-browser needs to
+  draw the `multiscales` of the variable's group when the variable is a
+  level of it. Then a store can declare one root `multiscales` over its
+  sibling level arrays (a byterefs decision; one pyramid per group, so
+  ESA CCI, MUR and GEBCO, not Bedmap3, BedMachine or IBCSO). The spatial
+  convention could state per-level `spatial:dimensions`. Check script in
+  `upstream/deck.gl-raster/`; no draft written.
 - GDAL's Icechunk driver does not resolve relocatable `vcc://<container>/`
   refs through the repository's named containers ("Cannot open vcc://..."),
   so relocatable stores are for icechunk-python and icechunk-js readers.
