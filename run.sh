@@ -9,7 +9,10 @@
 #
 # Every leading *.sh argument is sourced, in order (dataset, then a publish
 # target). Steps: deps plan harvest collate assert render icechunk browser grist stac verify, and
-# prepare publish publish-stac verify-published stale remap (not run by default).
+# prepare publish publish-stac verify-published stale remap sources (not run by default).
+# sources writes the listing alone (sources.txt, and sources.meta.tsv where
+# the lister writes one), as the plan step makes it, for a standing check of
+# a published store against its upstream (py/behind.py, hpc/vm/standing.sh).
 # remap sets the config's REMAPS in an existing store, for a republish that
 # starts from the published store.sqlite instead of a collate.
 # assert applies the storecard assertion documents in assertions/<dataset>/
@@ -105,6 +108,12 @@ for s in $STEPS; do
     prepare)
       declare -F prepare > /dev/null || { echo "prepare: the config defines no prepare"; exit 1; }
       step prepare prepare ;;
+    sources)
+      rm -f "$WORK/sources.meta.tsv"
+      list_sources() { sources > "$WORK/sources.txt"; }
+      step sources list_sources
+      [ -s "$WORK/sources.txt" ] || { echo "sources: no sources"; exit 1; }
+      echo "sources: $(wc -l < "$WORK/sources.txt") listed" | tee -a "$LOG" ;;
     plan)
       # sources go to the mosaic as a response file (@file): a full GHRSST
       # or multi-year BRAN listing is longer than the argument limit
