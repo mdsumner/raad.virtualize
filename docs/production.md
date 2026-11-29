@@ -3,8 +3,8 @@ title: "Production jobs"
 ---
 
 Status 2026-11-29: the republish queue in `STATUS.md` is through (steps 1
-to 7), increments 1 and 2 are in place, and increment 3 has its first
-dataset (OISST). This page
+to 7), increments 1 and 2 are in place, and increment 3 runs weekly with
+its first dataset (OISST). This page
 records the plan for the jobs that keep each published store current and up
 to standard. The production team takes over a store once it passes the four
 criteria on the [Datasets](published.md#freshness) page.
@@ -122,8 +122,37 @@ new object names and the previous build's objects stay (LEDGER,
      `verify-published`, the delete pass on `icechunk/` (and
      `browser/icechunk/`), then the group catalog.
    - `run`: check, then build and publish when the check says `rebuild`.
-     Run from cron in a clone that pulls `main` first.
+
+   The schedule is a crontab entry of the publishing account on the VM,
+   Mondays at 04:00 UTC, after the aad-filelist corpus run (02:01 UTC on
+   2026-11-23). It runs in a plain clone kept for the job,
+   `~/Git/rv-standing`, which pulls `main` first:
+
+   ```sh
+   0 4 * * 1 cd "$HOME/Git/rv-standing" && PATH=/perm_storage/home/data/cargo/bin:/usr/bin:/bin flock -n work/standing.lock sh -c "date -u; git pull -q --ff-only origin main && bash hpc/vm/standing.sh run all" >> work/standing-cron.log 2>&1
+   ```
+
+   - `PATH` adds the directory of `source-coop`, which is outside cron's
+     default `/usr/bin:/bin`.
+   - `flock -n` skips a run while the previous one holds the lock.
+   - Results: one line per dataset in `work/standing.log`, the full output
+     in `work/standing-cron.log`. The published check on Tuesdays reads
+     each store the job published the day before.
+   - A publish renews the CLI credentials (they last 12 hours, so a weekly
+     publish finds them expired), and each renewal restarts the refresh
+     token's lifetime of about 30 days. A run that finds every dataset
+     current does not renew them.
+
+   Setting up the clone:
+
+   ```sh
+   git clone https://github.com/mdsumner/raad.virtualize.git ~/Git/rv-standing
+   cd ~/Git/rv-standing
+   mkdir work   # before any container run, which would create it root-owned
+   bash hpc/vm/docker-run.sh run.sh config/oisst.sh deps
+   ```
 
    A dataset joins `standing.tsv` after one rebuild and publish through the
-   job by hand. OISST is first (2026-11-29).
+   job by hand. OISST is first: rebuilt and published through the job on
+   2026-11-29, then on the schedule from 2026-11-30.
 4. Service accounts once source.coop offers them, one per job.
