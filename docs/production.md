@@ -102,9 +102,11 @@ new object names and the previous build's objects stay (LEDGER,
      private directory. A window whose sources the run cannot read is
      counted as unchecked, not as a difference (status `partial`).
    - `assertion-cards.yml` runs on the same day as well as on pull requests.
+   - A full run on main uploads `report.json` and `report.md` to the
+     `published-check` release; the site workflow rebuilds after each run
+     and the Datasets page shows the result per dataset.
    - Not yet: the viewer check (`upstream/portolan/browser-check.mjs`
-     against each collection), and a published copy of the report for the
-     Datasets page.
+     against each collection).
 3. Rebuild jobs for the `append` datasets, one at a time, each with its
    staleness check.
 4. Service accounts once source.coop offers them, one per job.

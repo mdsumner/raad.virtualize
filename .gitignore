@@ -16,3 +16,4 @@ docs/_site/
 docs/.quarto/
 docs/published.md
 docs/_freshness.json
+docs/_checks.json

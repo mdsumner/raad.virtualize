@@ -7,6 +7,9 @@ name: published-check
 # with the plan's sources read through the store's own gdal remap rules, and
 # records the store's facts. No secrets; nothing is written outside the run.
 # The report is the run summary and an artifact (published-check-report).
+# A full run on main (schedule, or dispatch with no dataset named) also
+# uploads report.json and report.md to the `published-check` release, which
+# the site workflow reads for the Datasets page; nothing else is written.
 
 on:
   schedule:
@@ -74,6 +77,8 @@ jobs:
     needs: check
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # the release asset only
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -94,3 +99,12 @@ jobs:
           path: |
             work/check/report.json
             work/check/report.md
+      - name: Publish the report
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event.inputs.datasets == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view published-check >/dev/null 2>&1 ||
+            gh release create published-check --title "Published check" --latest=false \
+              --notes "The weekly read-only check of every published dataset (.github/workflows/published-check.yml). report.json is read by the Datasets page of the site."
+          gh release upload published-check work/check/report.json work/check/report.md --clobber
