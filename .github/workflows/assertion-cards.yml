@@ -11,6 +11,9 @@ name: assertion-cards
 # Nothing is published.
 
 on:
+  schedule:
+    # Tuesdays, beside published-check.yml (production jobs, increment 2)
+    - cron: "0 4 * * 2"
   pull_request:
     paths:
       - "assertions/**"

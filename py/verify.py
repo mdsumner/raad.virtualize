@@ -438,7 +438,9 @@ def remapped_plan(plan, rules):
         frm, sep, to = rule.partition("=")
         if not sep or not frm:
             sys.exit(f"verify: --plan-remap {rule!r} is not FROM=TO")
-        text, n = re.subn(r"(<SourceFilename[^>]*>)" + re.escape(frm),
+        # an overview level's source is GTIFF_DIR:<k>:<path> (py/plan_cog.py,
+        # py/plan_static.py); the rule applies to the path after the prefix
+        text, n = re.subn(r"(<SourceFilename[^>]*>(?:GTIFF_DIR:\d+:)?)" + re.escape(frm),
                           lambda m: m.group(1) + to, text)
         print(f"verify: plan sources {frm} -> {to} ({n} sources)")
     fd, path = tempfile.mkstemp(prefix=".plan-remap-", suffix=".vrt", dir=os.path.dirname(os.path.abspath(plan)))

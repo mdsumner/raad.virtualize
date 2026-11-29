@@ -1,0 +1,96 @@
+name: published-check
+
+# Production jobs, increment 2 (docs/production.md): a read-only check of
+# every published dataset. For each dataset in products/*/datasets.tsv,
+# py/check_published.py fetches the published plan, store and flat refs,
+# runs py/verify.py --published on the published forms (read anonymously),
+# with the plan's sources read through the store's own gdal remap rules, and
+# records the store's facts. No secrets; nothing is written outside the run.
+# The report is the run summary and an artifact (published-check-report).
+
+on:
+  schedule:
+    # Tuesdays, after the Monday freshness run of bowerbird-byterefs
+    - cron: "0 3 * * 2"
+  workflow_dispatch:
+    inputs:
+      datasets:
+        description: "datasets to check, space separated (empty: all)"
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - "py/check_published.py"
+      - "py/verify.py"
+      - ".github/workflows/published-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      datasets: ${{ steps.list.outputs.datasets }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          WANT: ${{ github.event.inputs.datasets }}
+        run: |
+          if [ -n "$WANT" ]; then
+            echo "datasets=$(python3 -c 'import json, os; print(json.dumps(os.environ["WANT"].split()))')" >> "$GITHUB_OUTPUT"
+          else
+            echo "datasets=$(python3 py/check_published.py --list-json)" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container: ghcr.io/hypertidy/gdal-r-python-extras:latest
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        dataset: ${{ fromJSON(needs.list.outputs.datasets) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check
+        run: python3 py/check_published.py --out work/check "${{ matrix.dataset }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-${{ matrix.dataset }}
+          path: |
+            work/check/${{ matrix.dataset }}/result.json
+            work/check/${{ matrix.dataset }}/verify.log
+
+  report:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: check-*
+          path: work/check
+      - name: Report
+        run: |
+          # artifacts unpack as work/check/check-<dataset>/
+          for d in work/check/check-*; do mv "$d" "work/check/${d#work/check/check-}"; done
+          python3 py/check_published.py --out work/check --report-only || status=$?
+          cat work/check/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit ${status:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-check-report
+          path: |
+            work/check/report.json
+            work/check/report.md

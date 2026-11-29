@@ -2,11 +2,10 @@
 title: "Production jobs"
 ---
 
-Status 2026-11-27: planned; the credentials step is in place. The current work is the
-republish queue in `STATUS.md`: each dataset republished once under the new
-schemes, with CLI credentials per publish run. This page records the plan
-for the jobs that afterwards keep each published store current and up to
-standard. The production team takes over a store once it passes the four
+Status 2026-11-29: the republish queue in `STATUS.md` is through (steps 1
+to 7), increments 1 and 2 are in place, and increment 3 is next. This page
+records the plan for the jobs that keep each published store current and up
+to standard. The production team takes over a store once it passes the four
 criteria on the [Datasets](published.md#freshness) page.
 
 ## What a job keeps
@@ -39,8 +38,11 @@ listing where the files are on a filesystem the job can read
   `standing.tsv` already lists, checks staleness and submits builds. Its
   publish runs on copyq.
 - **Pawsey** (`hpc/pawsey/`): the ESA CCI COGs.
-- **GitHub Actions**: metadata-only jobs (the assertion cards workflow, a
-  viewer check). Actions cannot read `/g/data`.
+- **GitHub Actions**: jobs that need no mount and no credentials: the
+  assertion cards and the published check (increment 2). Actions cannot
+  read `/g/data`, so a check reads a plan's sources through the store's own
+  `gdal` remap rules (THREDDS for `/g/data`, the NSIDC and Bremen servers
+  for the raad mirror, the public COG URLs for a build's local copy).
 
 ## Credentials
 
@@ -89,8 +91,20 @@ new object names and the previous build's objects stay (LEDGER,
 
 1. CLI credentials on the VM for the manual publishes of the republish
    queue, in place of dashboard keys. In place since 2026-11-27.
-2. A scheduled check job with no writes: `verify-published`, the cards and
-   the viewer for each collection, reported per dataset.
+2. A scheduled check job with no writes. In place 2026-11-29:
+   - `.github/workflows/published-check.yml` (Tuesdays): for each dataset in
+     `products/*/datasets.tsv`, `py/check_published.py` fetches the
+     published plan, store and flat refs and runs `py/verify.py --published`
+     on the published forms, read anonymously, with the plan's sources read
+     through the store's `gdal` remap rules. The report (run summary and
+     artifact) lists per dataset the verify result, the applied assertions,
+     the build commit, the viewer link and any source path that names a
+     private directory. A window whose sources the run cannot read is
+     counted as unchecked, not as a difference (status `partial`).
+   - `assertion-cards.yml` runs on the same day as well as on pull requests.
+   - Not yet: the viewer check (`upstream/portolan/browser-check.mjs`
+     against each collection), and a published copy of the report for the
+     Datasets page.
 3. Rebuild jobs for the `append` datasets, one at a time, each with its
    staleness check.
 4. Service accounts once source.coop offers them, one per job.
