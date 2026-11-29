@@ -154,5 +154,6 @@ new object names and the previous build's objects stay (LEDGER,
 
    A dataset joins `standing.tsv` after one rebuild and publish through the
    job by hand. OISST is first: rebuilt and published through the job on
-   2026-11-29, then on the schedule from 2026-11-30.
+   2026-11-29, then on the schedule from 2026-11-30. G02202 daily south
+   follows (rebuilt and published 2026-11-29).
 4. Service accounts once source.coop offers them, one per job.
