@@ -25,7 +25,7 @@ ESA CCI documents, exact `plan_cog.py` coordinates, the public-COG build),
 #144 (step 7 published; why no raad pyramid reaches Portolan), #145 (the
 weekly published check), #146 (its report on the Datasets page), #147
 (the standing job for the `append` datasets), #148 (OISST through the
-job, the weekly schedule).
+job, the weekly schedule), #149 (G02202 south through the job).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -54,7 +54,7 @@ needs no step.
 | Group | Dataset | A | O | V | State |
 |---|---|---|---|---|---|
 | seaice | g02202-v6-daily-south | done | n/a | done (relay) | Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`1243283`), to 2026-11-16: `verify-published` 27 SAME, 0 DIFFERENT; 58 old objects deleted in each of `icechunk/` and `browser/icechunk/`; the time axis is now regular daily, with 2026-08-09/10 as holes. Republished 2026-11-28 (step 6) with the browser form: `assertion-republish.sh build`, then `publish`. `verify-published` 27 SAME, 0 DIFFERENT. Old objects deleted: 58 in `icechunk/`, and 116 of the `browser/` test copy in `browser/icechunk/` (retired by Michael, 2026-11-28). The test copy's `browser/collection.json` is kept, as links point at it, and it opens the new form. Render `nodata` 255 only. The store equals its build apart from that collection |
-| seaice | g02202-v6-daily-north | done | n/a | done (relay) | Republished 2026-11-28 (step 6) with the browser form, as south. `verify-published` 27 SAME, 0 DIFFERENT; 58 old Icechunk objects deleted. Render `nodata` 255 only. The store equals its build |
+| seaice | g02202-v6-daily-north | done | n/a | done (relay) | Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`761fc8c`), to 2026-11-16: `verify-published` 27 SAME, 0 DIFFERENT; 58 old objects deleted in each of `icechunk/` and `browser/icechunk/`. Republished 2026-11-28 (step 6) with the browser form, as south. `verify-published` 27 SAME, 0 DIFFERENT; 58 old Icechunk objects deleted. Render `nodata` 255 only. The store equals its build |
 | seaice | asi-amsr2-v5.4-daily-south | done | n/a | done (relay) | Republished 2026-11-28 (step 6) with the browser rules, the browser form and a render (`z`, 0 to 100, `nodata` `"nan"`). `verify-published` 41 SAME, 0 DIFFERENT, and the grist rows agree; 76 old Icechunk objects deleted. The store equals its build. Row chunks: 2,656 requests per field through the relay |
 | oisst | oisst-v2.1-daily | done | n/a | done (link) | Republished with A; Icechunk cleaned 2026-11-27. Collection republished 2026-11-29 (`stac`, `publish-stac`, main `ba09768`): the viewer link, the kerchunk media type, `nodata` -999 and an `sst` render. Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`29517da`), to 2026-11-02: `verify-published` 108 SAME, 0 DIFFERENT; 193 old Icechunk objects deleted; on the weekly schedule from 2026-11-30 |
 | ghrsst | ghrsst-mur-cog-analysed_sst | done | done | done (link) | Republished 2026-11-27 from main `44e6bc0` (A, O, V): `verify-published` passes, 299 old Icechunk objects deleted, 644 files match the build with nothing extra, the repository opens anonymously at `main` `PXBQEF86` |
@@ -305,10 +305,21 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
     (`g02202-v6-daily-south-browser-test`, step 6) still states the extent
     to 2026-10-25, and the job does not write it. Open: refresh it, retire
     it, or leave it.
-- Next: the other `append` datasets, one at a time, each after one rebuild
-  and publish through the job by hand: G02202 north (behind to 2026-11-16)
-  and ASI (to 2026-11-21) by the corpus run of 2026-11-23; Bluelink and
-  ESA CCI are current.
+- G02202 daily north, 2026-11-29 (Michael's go), the third row, from the
+  raad mirror as published:
+  - Check: 22 new (2026-10-26 to 2026-11-16), nothing gone or changed.
+  - Build (`761fc8c`, 15 min): verify 27 SAME, 0 DIFFERENT, grist rows
+    agree. Against the published store: the same arrays, codecs, remap
+    rules, assertion, collection links and assets; the format name
+    `byterefs/0.1`. The time axis was already regular daily (17,533
+    steps); the published values are the first 17,533 of the 17,555.
+  - Publish: `verify-published` 27 SAME, 0 DIFFERENT; 58 old objects
+    deleted in each of `icechunk/` and `browser/icechunk/`; the seaice
+    catalog republished. A check right after: `current`, 17,553 listed and
+    published.
+- Next: ASI (behind to 2026-11-21 by the corpus run of 2026-11-23), after
+  one rebuild and publish through the job by hand. Bluelink and ESA CCI
+  are current.
 
 First run, 2026-11-28/29 on the VM, all 31 datasets, read anonymously: 29
 pass, 2 partial, 0 fail.
