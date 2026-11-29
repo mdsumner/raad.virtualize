@@ -22,7 +22,9 @@ from the thumbnail stretch), #139 (step 5 published), #140 (`nodata` from
 the store's fill, Bluelink republished), #141 (step 5 leftovers deleted,
 sea ice browser forms), #142 (the Portolan drafts on main), #143 (step 7:
 ESA CCI documents, exact `plan_cog.py` coordinates, the public-COG build),
-#144 (step 7 published; why no raad pyramid reaches Portolan).
+#144 (step 7 published; why no raad pyramid reaches Portolan), #145 (the
+weekly published check), #146 (its report on the Datasets page), #147
+(the standing job for the `append` datasets).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -53,7 +55,7 @@ needs no step.
 | seaice | g02202-v6-daily-south | done | n/a | done (relay) | Republished 2026-11-28 (step 6) with the browser form: `assertion-republish.sh build`, then `publish`. `verify-published` 27 SAME, 0 DIFFERENT. Old objects deleted: 58 in `icechunk/`, and 116 of the `browser/` test copy in `browser/icechunk/` (retired by Michael, 2026-11-28). The test copy's `browser/collection.json` is kept, as links point at it, and it opens the new form. Render `nodata` 255 only. The store equals its build apart from that collection |
 | seaice | g02202-v6-daily-north | done | n/a | done (relay) | Republished 2026-11-28 (step 6) with the browser form, as south. `verify-published` 27 SAME, 0 DIFFERENT; 58 old Icechunk objects deleted. Render `nodata` 255 only. The store equals its build |
 | seaice | asi-amsr2-v5.4-daily-south | done | n/a | done (relay) | Republished 2026-11-28 (step 6) with the browser rules, the browser form and a render (`z`, 0 to 100, `nodata` `"nan"`). `verify-published` 41 SAME, 0 DIFFERENT, and the grist rows agree; 76 old Icechunk objects deleted. The store equals its build. Row chunks: 2,656 requests per field through the relay |
-| oisst | oisst-v2.1-daily | done | n/a | done (link) | Republished with A; Icechunk cleaned 2026-11-27. Collection republished 2026-11-29 (`stac`, `publish-stac`, main `ba09768`): the viewer link, the kerchunk media type, `nodata` -999 and an `sst` render |
+| oisst | oisst-v2.1-daily | done | n/a | done (link) | Republished with A; Icechunk cleaned 2026-11-27. Collection republished 2026-11-29 (`stac`, `publish-stac`, main `ba09768`): the viewer link, the kerchunk media type, `nodata` -999 and an `sst` render. Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`29517da`), to 2026-11-02: `verify-published` 108 SAME, 0 DIFFERENT; 193 old Icechunk objects deleted; on the weekly schedule from 2026-11-30 |
 | ghrsst | ghrsst-mur-cog-analysed_sst | done | done | done (link) | Republished 2026-11-27 from main `44e6bc0` (A, O, V): `verify-published` passes, 299 old Icechunk objects deleted, 644 files match the build with nothing extra, the repository opens anonymously at `main` `PXBQEF86` |
 | bluelink | bluelink-daily-{temp, salt, eta_t, mld, u, v, w, tx_trans_int_z, ty_trans_int_z} | done | n/a | direct, untested (THREDDS answers 403 to HEAD with an Origin) | Republished 2026-11-28 from main `9e747fc` (A, the `_FillValue` fix, absolute Icechunk refs, root `bran2023`), built on the VM through THREDDS (`SOURCE_READ_REMAP`). `verify` and `verify-published`: 29 SAME, 0 DIFFERENT for each. Old Icechunk objects deleted (43 each for the four 3D stores, 192 each for `temp`, `salt`, `u`, `v`, 163 for `w`). Thumbnails and collections republished (`publish-stac`): `eta_t`, `mld`, `tx_trans_int_z`, `ty_trans_int_z` from main `3896ff4`, `temp`, `salt`, `u`, `v`, `w` from main `f905e24`. Each store matches its build by ETag with nothing extra. Collections republished again 2026-11-28 (`publish-stac`, branch `bluelink-nodata` `6abda1f`) with each variable's fill as `nodata` in `cube:variables` and the render (datacube v2.3.0): `-32768` for `temp`, `salt`, `u`, `v`, `-1.0000000200408773e+20` for the rest. Only `collection.json` changed; each store again matches its build with nothing extra |
 | bedmap | bedmap3 | done (EPSG:3031, 7 arrays) | done | direct | Republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. The 83 old Icechunk objects were deleted 2026-11-28 (CLI credentials); the store equals its build, and `verify-published` passes again |
@@ -273,11 +275,19 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
 - Build, 2026-11-29 (`29517da`, plain clone, 24 min): verify 108 SAME, 0
   DIFFERENT, grist rows agree; the published arrays, codecs and remap
   rules, 17 more days, four assertions applied.
-- Not published. Next: the publish (`standing.sh publish oisst-v2.1-daily`)
-  and the schedule (a cron line in a clone that pulls `main`), each on a go.
-  The other `append` datasets join one at a time after that: G02202 south
-  and north (behind to 2026-11-16) and ASI (to 2026-11-21) by the
-  corpus run of 2026-11-23; Bluelink and ESA CCI are current.
+- Publish, 2026-11-29 (Michael's go; `standing.sh publish`, main
+  `ac5fa7c`): `verify-published` 108 SAME, 0 DIFFERENT, grist rows agree;
+  193 old Icechunk objects deleted; the group catalog republished. The
+  published store's `generator` is `29517da` and its collection ends
+  2026-11-02. A check right after: `current`, 16,499 listed and published.
+- Schedule, from 2026-11-30 (Michael's go): a crontab entry on the VM,
+  Mondays 04:00 UTC, in the clone `~/Git/rv-standing` that pulls `main`
+  first (`docs/production.md`). Its command ran once, check only, under
+  cron's environment (`env -i`, `PATH=/usr/bin:/bin`): `current`.
+- Next: the other `append` datasets, one at a time, each after one rebuild
+  and publish through the job by hand: G02202 south and north (behind to
+  2026-11-16) and ASI (to 2026-11-21) by the corpus run of 2026-11-23;
+  Bluelink and ESA CCI are current.
 
 First run, 2026-11-28/29 on the VM, all 31 datasets, read anonymously: 29
 pass, 2 partial, 0 fail.
@@ -287,7 +297,7 @@ pass, 2 partial, 0 fail.
 | The build container cannot read netCDF-3 sources over `/vsicurl/` ("not recognized as being in a supported file format"); the host's GDAL reads them, and the files are unchanged (size, time, ETag). The windows that need them are unchecked, not different (LEDGER, 2026-11-29) | meop-ctd-2024 (90 unchecked), meop-ctd-tags (390 unchecked) | Left partial (Michael, 2026-11-29) |
 | The collection predated the viewer link (#126) and typed the kerchunk asset `application/vnd+zarr` | oisst-v2.1-daily | Fixed 2026-11-29: `stac` on the 2026-11-27 build (main `ba09768`), then `publish-stac`: viewer link, `application/x-kerchunk-parquet`, `nodata` -999, an `sst` render; the store is unchanged |
 | The store records its sources under the VM's home directory (`/perm_storage/home/.../work/<product>-cog`), remapped to the public COG URL at render | bedmap3, bedmachine-v4.1, ibcso-v2, ibcso-annual-2024, ibcso-annual-2025 | Accepted (Michael, 2026-11-29) |
-| The build commit is stamped `-dirty` | oisst-v2.1-daily (`07e3416-dirty`, 2026-11-02) | Clears at its next rebuild |
+| The build commit is stamped `-dirty` | oisst-v2.1-daily (`07e3416-dirty`, 2026-11-02) | Cleared 2026-11-29: the standing job's rebuild at `29517da` |
 | The viewer link was missing (GEBCO step 5 build) | gebco-2024, 2025, 2026 | Fixed 2026-11-29 (see the table above) |
 
 The report is also published (Michael, 2026-11-29): a full run on main
