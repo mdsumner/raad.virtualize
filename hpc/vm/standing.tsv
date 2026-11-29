@@ -1,0 +1,8 @@
+# Datasets the standing job keeps current (hpc/vm/standing.sh; production
+# jobs, increment 3 in docs/production.md). Tab separated: dataset, product
+# group (products/<group>/), dataset config, settings (comma separated, or
+# -). The settings reproduce the published build: a dataset built from the
+# raad mirror names the mirror here. Datasets join one at a time, each after
+# one rebuild and publish through the job by hand.
+dataset	group	config	env
+oisst-v2.1-daily	oisst	config/oisst.sh	OISST_MIRROR=/rdsi/PUBLIC/raad/data/www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr
