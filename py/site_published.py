@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "published.md"
 FRESHNESS = ROOT / "docs" / "_freshness.json"
 FRESHNESS_SRC = "https://github.com/mdsumner/bowerbird-byterefs/releases/download/freshness/freshness.json"
+CHECKS = ROOT / "docs" / "_checks.json"
+CHECKS_SRC = "https://github.com/mdsumner/raad.virtualize/releases/download/published-check/report.json"
 
 # form label, path under <public_base>/<dataset>/
 FORMS = [
@@ -104,6 +106,41 @@ def freshness(products):
     return out + [""]
 
 
+def checks(products):
+    """The published check section: the weekly read-only check of every
+    published dataset (.github/workflows/published-check.yml)."""
+    rep = json.loads(CHECKS.read_text()) if CHECKS.exists() else None
+    out = ["## Published check {#check}", "",
+           "Each week every dataset is checked as a reader finds it, with no"
+           " credentials: `py/check_published.py` fetches the published plan, store"
+           " and refs and runs `py/verify.py --published`, which compares windows"
+           " read through each published form with GDAL on the source files, read"
+           " where the published GDAL form points. *Result* is `pass` (every"
+           " compared window agrees), `partial` (no window differs, but some were"
+           " not compared because the check could not read their sources), `FAIL`"
+           " or `unreadable` (the published files could not be fetched).", ""]
+    if not rep:
+        return out + ["The check report is not available in this build of the site.", ""]
+    out += [f"Checked {ymd(rep.get('generated'))} ([report.json]({CHECKS_SRC})).", "",
+            "| Dataset | Result | Windows | Assertions | Built from | Viewer link | Checked |",
+            "|---|---|---|---|---|---|---|"]
+    by = {r["dataset"]: r for r in rep.get("datasets", [])}
+    for prod, rows_ in products:
+        for r in rows_:
+            c = by.get(r["dataset"])
+            if not c:
+                out.append(f"| [`{r['dataset']}`](#{r['dataset']}) | not checked | | | | | |")
+                continue
+            v, s = c.get("verify") or {}, c.get("store") or {}
+            win = (f"{v.get('same', 0)} same, {v.get('different', 0)} different"
+                   + (f", {v['unchecked_windows']} not compared" if v.get("unchecked_windows") else "")) if v else ""
+            built = " ".join(s.get("generator", "").split()[-1:])
+            out.append(f"| [`{r['dataset']}`](#{r['dataset']}) | {c.get('status', '')} | {win} |"
+                       f" {s.get('assertions', '')} | {f'`{built}`' if built else ''} {ymd(s.get('created'))} |"
+                       f" {'yes' if (c.get('stac') or {}).get('viewer_link') else 'no'} | {ymd(c.get('checked_at'))} |")
+    return out + [""]
+
+
 def main():
     out = [
         "---",
@@ -122,6 +159,7 @@ def main():
     products = [(json.loads(pj.read_text()), rows(pj.parent / "datasets.tsv"))
                  for pj in sorted(ROOT.glob("products/*/product.json"))]
     out += freshness(products)
+    out += checks(products)
     for pj in sorted(ROOT.glob("products/*/product.json")):
         prod = json.loads(pj.read_text())
         base = prod.get("public_base", "").rstrip("/")

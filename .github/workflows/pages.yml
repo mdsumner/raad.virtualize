@@ -10,6 +10,11 @@ on:
   # weekly, after bowerbird-byterefs replaces freshness.json (Monday 06:00 UTC)
   schedule:
     - cron: "0 8 * * 1"
+  # after the weekly published check uploads its report
+  workflow_run:
+    workflows: [published-check]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -38,6 +43,13 @@ jobs:
           curl -fsSL -o docs/_freshness.json \
             https://github.com/mdsumner/bowerbird-byterefs/releases/download/freshness/freshness.json ||
             { echo "no freshness.json; the Datasets page renders without computed values"; rm -f docs/_freshness.json; }
+      # the weekly published check (published-check.yml), for the Datasets
+      # page; the page renders without it
+      - name: Published check
+        run: |
+          curl -fsSL -o docs/_checks.json \
+            https://github.com/${{ github.repository }}/releases/download/published-check/report.json ||
+            { echo "no published check report; the Datasets page renders without it"; rm -f docs/_checks.json; }
       - name: Render
         run: quarto render docs
       - uses: actions/upload-pages-artifact@v3

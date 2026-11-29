@@ -14,7 +14,8 @@ its product.json:
 - reads stac/collection.json: present, a viewer link, renders.
 
 Writes OUT/<dataset>/ (the fetched files, verify.log, result.json) and, with
---report, OUT/report.json and OUT/report.md over every result.json in OUT
+--report, OUT/report.json ({generated, datasets: [result, with its status]})
+and OUT/report.md over every result.json in OUT
 after the checks; --report-only writes them from the results already in OUT
 (the workflow's last job, over the matrix's results).
 Nothing is written anywhere but OUT. Run in the image (GDAL, the R-free
@@ -200,7 +201,10 @@ def report(out):
             if "verify" in r and os.path.isfile(lf):
                 r["verify"].update(parse_verify(open(lf).read()))
             res.append(r)
-    json.dump(res, open(os.path.join(out, "report.json"), "w"), indent=1)
+    for r in res:
+        r["status"] = status(r)
+    generated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    json.dump({"generated": generated, "datasets": res}, open(os.path.join(out, "report.json"), "w"), indent=1)
     lines = ["| Dataset | Owner | Verify | Windows | Assertions | Built | Viewer link | Private source paths |",
              "|---|---|---|---|---|---|---|---|"]
     for r in res:
