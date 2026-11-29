@@ -21,6 +21,7 @@ on:
   pull_request:
     paths:
       - "py/check_published.py"
+      - "py/verify.py"
       - ".github/workflows/published-check.yml"
 
 permissions:
