@@ -3,7 +3,8 @@ title: "Production jobs"
 ---
 
 Status 2026-11-29: the republish queue in `STATUS.md` is through (steps 1
-to 7), increments 1 and 2 are in place, and increment 3 is next. This page
+to 7), increments 1 and 2 are in place, and increment 3 has its first
+dataset (OISST). This page
 records the plan for the jobs that keep each published store current and up
 to standard. The production team takes over a store once it passes the four
 criteria on the [Datasets](published.md#freshness) page.
@@ -108,5 +109,21 @@ new object names and the previous build's objects stay (LEDGER,
    - Not yet: the viewer check (`upstream/portolan/browser-check.mjs`
      against each collection).
 3. Rebuild jobs for the `append` datasets, one at a time, each with its
-   staleness check.
+   staleness check. The job is `hpc/vm/standing.sh` on the VM, over the
+   datasets of `hpc/vm/standing.tsv`:
+   - `check`: `run.sh <config> sources` lists the sources as a build would
+     now (the corpus or the mirror, as the config does), and
+     `py/behind.py` compares them with the published store's `sources`
+     table, both as public URLs: new, gone, or changed in size. `current`
+     stops there.
+   - `build`: every default step with the publish config, in a fresh work
+     directory of a plain clone; the verify step must pass.
+   - `publish`: CLI credentials with at least two hours left, `publish` and
+     `verify-published`, the delete pass on `icechunk/` (and
+     `browser/icechunk/`), then the group catalog.
+   - `run`: check, then build and publish when the check says `rebuild`.
+     Run from cron in a clone that pulls `main` first.
+
+   A dataset joins `standing.tsv` after one rebuild and publish through the
+   job by hand. OISST is first (2026-11-29).
 4. Service accounts once source.coop offers them, one per job.

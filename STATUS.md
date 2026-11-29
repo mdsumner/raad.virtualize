@@ -262,8 +262,22 @@ Upstream:
 The plan is in [docs/production.md](docs/production.md). Increment 1 (CLI
 credentials) has been in place since 2026-11-27. Increment 2, the read-only
 check, is `.github/workflows/published-check.yml` (`py/check_published.py`),
-weekly, with the assertion cards on the same day. Increment 3 (rebuild jobs
-for the `append` datasets) is next.
+weekly, with the assertion cards on the same day; its report is on the
+Datasets page (first published 2026-11-29: 29 pass, 2 partial). Increment 3,
+rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
+`hpc/vm/standing.tsv`, OISST first:
+
+- Check, 2026-11-29 (corpus run 2026-11-23): OISST 17 days behind
+  (published to 2026-10-16, listed to 2026-11-02), nothing gone or
+  changed.
+- Build, 2026-11-29 (`29517da`, plain clone, 24 min): verify 108 SAME, 0
+  DIFFERENT, grist rows agree; the published arrays, codecs and remap
+  rules, 17 more days, four assertions applied.
+- Not published. Next: the publish (`standing.sh publish oisst-v2.1-daily`)
+  and the schedule (a cron line in a clone that pulls `main`), each on a go.
+  The other `append` datasets join one at a time after that: G02202 south
+  and north (behind to 2026-11-16) and ASI (to 2026-11-21) by the
+  corpus run of 2026-11-23; Bluelink and ESA CCI are current.
 
 First run, 2026-11-28/29 on the VM, all 31 datasets, read anonymously: 29
 pass, 2 partial, 0 fail.
