@@ -6,3 +6,4 @@
 # one rebuild and publish through the job by hand.
 dataset	group	config	env
 oisst-v2.1-daily	oisst	config/oisst.sh	OISST_MIRROR=/rdsi/PUBLIC/raad/data/www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr
+g02202-v6-daily-south	seaice	config/seaice-g02202.sh	SEAICE_HEM=south,SEAICE_FREQ=daily,SEAICE_MIRROR=/rdsi/PUBLIC/raad/data
