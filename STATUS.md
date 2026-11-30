@@ -5,7 +5,7 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-11-29.
+Last updated 2026-11-30.
 
 ## Pull requests in flight
 
@@ -26,7 +26,7 @@ ESA CCI documents, exact `plan_cog.py` coordinates, the public-COG build),
 weekly published check), #146 (its report on the Datasets page), #147
 (the standing job for the `append` datasets), #148 (OISST through the
 job, the weekly schedule), #149 (G02202 south through the job), #150 (G02202 north through the
-job).
+job), #151 (ASI south through the job).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -54,7 +54,7 @@ needs no step.
 
 | Group | Dataset | A | O | V | State |
 |---|---|---|---|---|---|
-| seaice | g02202-v6-daily-south | done | n/a | done (relay) | Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`1243283`), to 2026-11-16: `verify-published` 27 SAME, 0 DIFFERENT; 58 old objects deleted in each of `icechunk/` and `browser/icechunk/`; the time axis is now regular daily, with 2026-08-09/10 as holes. Republished 2026-11-28 (step 6) with the browser form: `assertion-republish.sh build`, then `publish`. `verify-published` 27 SAME, 0 DIFFERENT. Old objects deleted: 58 in `icechunk/`, and 116 of the `browser/` test copy in `browser/icechunk/` (retired by Michael, 2026-11-28). The test copy's `browser/collection.json` is kept, as links point at it, and it opens the new form. Render `nodata` 255 only. The store equals its build apart from that collection |
+| seaice | g02202-v6-daily-south | done | n/a | done (relay) | Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`1243283`), to 2026-11-16: `verify-published` 27 SAME, 0 DIFFERENT; 58 old objects deleted in each of `icechunk/` and `browser/icechunk/`; the time axis is now regular daily, with 2026-08-09/10 as holes. Republished 2026-11-28 (step 6) with the browser form: `assertion-republish.sh build`, then `publish`. `verify-published` 27 SAME, 0 DIFFERENT. Old objects deleted: 58 in `icechunk/`, and 116 of the `browser/` test copy in `browser/icechunk/` (retired by Michael, 2026-11-28). The test copy's `browser/collection.json` was kept at step 6, as links outside this repository pointed at it, and retired on 2026-11-30 (Michael): deleted, now 404. Render `nodata` 255 only. The store equals its build apart from that collection |
 | seaice | g02202-v6-daily-north | done | n/a | done (relay) | Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`761fc8c`), to 2026-11-16: `verify-published` 27 SAME, 0 DIFFERENT; 58 old objects deleted in each of `icechunk/` and `browser/icechunk/`. Republished 2026-11-28 (step 6) with the browser form, as south. `verify-published` 27 SAME, 0 DIFFERENT; 58 old Icechunk objects deleted. Render `nodata` 255 only. The store equals its build |
 | seaice | asi-amsr2-v5.4-daily-south | done | n/a | done (relay) | Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`c24955c`), to 2026-11-21: `verify-published` 41 SAME, 0 DIFFERENT; 76 old objects deleted in each of `icechunk/` and `browser/icechunk/`; the published prefix equals the build. Republished 2026-11-28 (step 6) with the browser rules, the browser form and a render (`z`, 0 to 100, `nodata` `"nan"`). `verify-published` 41 SAME, 0 DIFFERENT, and the grist rows agree; 76 old Icechunk objects deleted. The store equals its build. Row chunks: 2,656 requests per field through the relay |
 | oisst | oisst-v2.1-daily | done | n/a | done (link) | Republished with A; Icechunk cleaned 2026-11-27. Collection republished 2026-11-29 (`stac`, `publish-stac`, main `ba09768`): the viewer link, the kerchunk media type, `nodata` -999 and an `sst` render. Rebuilt and published 2026-11-29 through `hpc/vm/standing.sh` (`29517da`), to 2026-11-02: `verify-published` 108 SAME, 0 DIFFERENT; 193 old Icechunk objects deleted; on the weekly schedule from 2026-11-30 |
@@ -302,10 +302,11 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
     deleted in each of `icechunk/` and `browser/icechunk/`; the seaice
     catalog republished. A check right after: `current`, 17,553 listed and
     published.
-  - Left: the kept test copy `browser/collection.json`
-    (`g02202-v6-daily-south-browser-test`, step 6) still states the extent
-    to 2026-10-25, and the job does not write it. Open: refresh it, retire
-    it, or leave it.
+  - The kept test copy `browser/collection.json`
+    (`g02202-v6-daily-south-browser-test`, step 6) still stated the extent
+    to 2026-10-25, as the job does not write it. Retired 2026-11-30
+    (Michael): deleted with CLI credentials, 404 anonymously;
+    `browser/icechunk/` and `stac/collection.json` unchanged.
 - G02202 daily north, 2026-11-29 (Michael's go), the third row, from the
   raad mirror as published:
   - Check: 22 new (2026-10-26 to 2026-11-16), nothing gone or changed.
@@ -340,10 +341,13 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
 - The four VM `append` datasets are in `standing.tsv` (OISST, G02202
   south and north, ASI south). Bluelink (NCI, `hpc/nci/standing.pbs`) and
   ESA CCI (Pawsey) are current.
-- Open: the grist verify reads whole fields of `mdim.vrt` from the
-  upstream server (LEDGER, 2026-11-29): about 26 minutes for ASI in
-  `verify` and again in `verify-published`. `GRIST_VERIFY_WINDOW` in the
-  ASI row would read windows instead, a narrower check; not set.
+- The grist verify read whole fields of `mdim.vrt` from the upstream
+  server (LEDGER, 2026-11-29): about 26 minutes for ASI in `verify` and
+  again in `verify-published`. `config/seaice-asi-amsr2.sh` now sets
+  `GRIST_VERIFY_WINDOW` to 512 (Michael, 2026-11-30): 428 s for the 24
+  checked fields of the ASI build, all agreeing. A 512 window is about 4%
+  of a field, placed differently for each checked row;
+  `GRIST_VERIFY_WINDOW=0` reads whole fields again.
 
 First run, 2026-11-28/29 on the VM, all 31 datasets, read anonymously: 29
 pass, 2 partial, 0 fail.
