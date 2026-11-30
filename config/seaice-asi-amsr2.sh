@@ -42,6 +42,12 @@
 #                             value (PROJ string, EPSG:n, WKT) overrides it;
 #                             hughes gives the Hughes 1980 form raadtools has
 #                             long used (a 6378273), which is wrong for v5.4.
+#   GRIST_VERIFY_WINDOW       side of the window py/verify_grist.py reads
+#                             from each checked field (default 512). The
+#                             grist dsn is mdim.vrt, whose sources are the
+#                             Bremen URLs, one request per row chunk: whole
+#                             fields (2,656 rows) took 1,568 s for 23, a 512
+#                             window 428 s for 24 (LEDGER, 2026-11-29)
 SEAICE_HEM=${SEAICE_HEM:-south}
 case "$SEAICE_HEM" in
   south) ASI_GRID=s3125
@@ -112,5 +118,6 @@ KERCHUNK_TARGET=public
 ICECHUNK_TARGET=public
 VRT_TARGET=gdal
 WORKERS=${WORKERS:-8}
+GRIST_VERIFY_WINDOW=${GRIST_VERIFY_WINDOW:-512}
 # thumbnail: concentration, dark blue (open water) to white
 export STAC_THUMB_PALETTE=${STAC_THUMB_PALETTE:-ice}
