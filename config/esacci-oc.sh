@@ -55,8 +55,9 @@ ASSERT_DATASET=esacci-oc-v6.0-$ESACCI_CADENCE-$ESACCI_VAR
 PRODUCT_GROUP=oceancolour
 ARRAYS=$ESACCI_VAR
 # the cadence tag in the name (1M_MONTHLY, 5D_...) is not matched: the
-# cadence is the folder
-ESACCI_PATTERN="^ESACCI-OC-L3S-[A-Z0-9_]+-MERGED-[A-Z0-9_]+_4km_GEO_PML_[A-Za-z0-9]+-(${ESACCI_DATE})-fv6\.0_${ESACCI_VAR}\.tif\$"
+# cadence is the folder. The algorithm tag is OCx (chlor_a) or KD490_Lee
+# (kd_490)
+ESACCI_PATTERN="^ESACCI-OC-L3S-[A-Z0-9_]+-MERGED-[A-Z0-9_]+_4km_GEO_PML_[A-Za-z0-9_]+-(${ESACCI_DATE})-fv6\.0_${ESACCI_VAR}\.tif\$"
 sources() (
   root=$ESACCI_COG_ROOT/$ESACCI_DIR
   if [ -d "$root" ]; then
@@ -91,6 +92,8 @@ WORKERS=${WORKERS:-8}
 [ "$ESACCI_CADENCE" = monthly ] || export STAC_ITEM_FILES=${STAC_ITEM_FILES:-0}
 export STAC_LICENSE=${STAC_LICENSE:-other}
 export STAC_TITLE=${STAC_TITLE:-ESA Ocean Colour CCI v6.0 $ESACCI_CADENCE $ESACCI_VAR, merged sensors, 4 km}
-# thumbnail: chlorophyll-a spans orders of magnitude (the bias and RMSD
-# variables are log10 already)
-[ "$ESACCI_VAR" != chlor_a ] || export STAC_THUMB_LOG10=${STAC_THUMB_LOG10:-1}
+# thumbnail: chlorophyll-a and kd_490 span orders of magnitude (kd_490 of
+# 2025-01: 0.008 to 9.9 m-1, median 0.039, 98th percentile 0.17); the
+# chlor_a bias and RMSD are log10 already, the kd_490 bias and RMSD are
+# stretched linearly
+case "$ESACCI_VAR" in chlor_a|kd_490) export STAC_THUMB_LOG10=${STAC_THUMB_LOG10:-1} ;; esac

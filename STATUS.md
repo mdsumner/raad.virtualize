@@ -5,11 +5,13 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-11-30.
+Last updated 2026-12-02.
 
 ## Pull requests in flight
 
-None.
+- #153 (`esacci-kd490`): ESA CCI `kd` product: the file pattern takes the
+  `KD490_Lee` tag, the Setonix COG job takes `ESACCI_PRODUCT=kd`, a log10
+  thumbnail for `kd_490`. No COGs or stores published yet.
 
 Merged since the last update: #125 (assertion step), #128 (header-signed
 DeleteObject in `s3_sync.py`), #129 (`verify --plan-remap`), #130 (named
@@ -26,7 +28,8 @@ ESA CCI documents, exact `plan_cog.py` coordinates, the public-COG build),
 weekly published check), #146 (its report on the Datasets page), #147
 (the standing job for the `append` datasets), #148 (OISST through the
 job, the weekly schedule), #149 (G02202 south through the job), #150 (G02202 north through the
-job), #151 (ASI south through the job).
+job), #151 (ASI south through the job), #152 (the ASI grist window, the
+G02202 south test copy retired).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -178,6 +181,19 @@ Publishing:
 
 Products and sources:
 
+- ESA CCI `kd` (2026-12-02): `kd_490`, `kd_490_bias` and `kd_490_rmsd`
+  as six datasets, monthly and 5-day, as for chlor_a
+  (`docs/esacci-oc.md`, Products). A trial on the VM converted two 2025
+  monthly files (six COGs, each equal to its netCDF) and built
+  `kd_490` and `kd_490_bias` over them, every step but `verify`. Next:
+  - the COG job on Setonix (`ESACCI_PRODUCT=kd`, monthly, then 5-day),
+    which writes about 75 GB and 330 GB to Acacia;
+  - the assertion documents, from `gdal.Open` on the uploaded COGs;
+  - the builds from the public COGs and the publish, with the
+    `datasets.tsv` rows, the group README and `product.json`.
+
+  The release has no euphotic depth variable. A euphotic depth computed
+  from `kd_490` would be a derived product, not an index.
 - GHRSST:
   - The trend.sst provisional tail (ten days) is shorter than the upstream
     changes observed (granules 5 to 16 days old).
@@ -339,7 +355,17 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
     prefix holds the build's files and nothing else. A check right after:
     `current`, 5,223 listed and published.
 - The four VM `append` datasets are in `standing.tsv` (OISST, G02202
-  south and north, ASI south). Bluelink (NCI, `hpc/nci/standing.pbs`) and
+  south and north, ASI south). The first scheduled run, 2026-11-30 04:00
+  UTC (corpus run of the same day), rebuilt and published all four
+  (`work/standing.log` in `~/Git/rv-standing`), in 1 h 43 min:
+  - OISST: 11 new, to 2026-11-13; verify and `verify-published` 108 SAME;
+    193 old objects deleted.
+  - G02202 south and north: 6 new each, to 2026-11-22; 27 SAME; 58 old
+    objects deleted in each Icechunk prefix.
+  - ASI south: 7 new, to 2026-11-28; 41 SAME; 76 old objects deleted in
+    each Icechunk prefix.
+
+  Every DIFFERENT count was 0. Bluelink (NCI, `hpc/nci/standing.pbs`) and
   ESA CCI (Pawsey) are current.
 - The grist verify read whole fields of `mdim.vrt` from the upstream
   server (LEDGER, 2026-11-29): about 26 minutes for ASI in `verify` and
