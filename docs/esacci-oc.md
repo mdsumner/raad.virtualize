@@ -9,6 +9,27 @@ variables are copied once as COGs to Pawsey Acacia and the virtual forms
 reference the COGs (the GHRSST pattern), not the netCDF files. Monthly
 `chlor_a`, with its log10 bias and RMSD, are the first datasets.
 
+## Products
+
+Each THREDDS product folder (`v6.0-release/geographic/<cadence>/<product>/`)
+holds one netCDF per time step with three data variables on the same grid,
+and per-sensor observation counts that are not converted:
+
+| Product | Variables (units) | Algorithm tag in the file name |
+|---|---|---|
+| `chlor_a` | `chlor_a` (mg m-3), `chlor_a_log10_bias`, `chlor_a_log10_rmsd` | `OCx` |
+| `kd` | `kd_490`, `kd_490_bias`, `kd_490_rmsd` (m-1) | `KD490_Lee` |
+
+`kd_490` is the diffuse attenuation coefficient of downwelling irradiance
+at 490 nm (Lee 2005, with pure-water backscatter from Zhang 2009, as the
+SeaDAS `Kd_lee` algorithm). Both products have 349 monthly files (1997-09
+to 2026-09) and 2,127 5-day files (to 2026-09-18). In a kd file `kd_490`
+has valid pixels where its bias and RMSD are fill (6,949 in 2025-01). The
+release has no euphotic depth variable: the files' `history` lists the
+variables composited from the daily files (Rrs, adg, aph, atot, bbp,
+chlor_a, kd_490 and the water classes), and a euphotic depth computed from
+`kd_490` is a derived field, not a reference to upstream values.
+
 ## COG settings
 
 `py/esacci_cog.py` writes one COG per variable per netCDF file:
@@ -19,7 +40,7 @@ reference the COGs (the GHRSST pattern), not the netCDF files. Monthly
 | Predictor | none | a predictor is written as a filter GDAL's Zarr driver does not read |
 | Tiles | 512 x 512 | one tile is one Zarr chunk; 17 x 9 tiles per grid |
 | `SPARSE_OK` | FALSE | every tile has a reference; an all-NaN tile is a few hundred bytes |
-| Type and values | as in the netCDF (Float32 for `chlor_a`) | |
+| Type and values | as in the netCDF (Float32 for every variable) | |
 | Nodata | NaN, from the netCDF `_FillValue` 9.96921e+36 | becomes the Zarr `fill_value`; `--fill source` keeps the netCDF value |
 | CRS, geotransform | EPSG:4326, (-180, 1/24, 0, 90, 0, -1/24) | the netCDF's grid mapping (`crs`, `latitude_longitude`) has no datum and no data variable refers to it; the Product User Guide (D4.2, issue 6.5, section 7.4) gives WGS 84. Its coordinates are checked to 1e-6 degree |
 | Overviews | AVERAGE, x2 to x32 | indexed as arrays `<var>_x2` .. `<var>_x32` on dims `y_x<f>`, `x_x<f>` (`ESACCI_OVERVIEWS`, default 1; py/plan_cog.py --overviews) |
@@ -35,6 +56,7 @@ folder (`chlor_a`) replaced by the variable:
 
 ```
 v6.0-release/geographic/monthly/chlor_a/1997/ESACCI-OC-L3S-CHLOR_A-MERGED-1M_MONTHLY_4km_GEO_PML_OCx-199709-fv6.0_chlor_a.tif
+v6.0-release/geographic/monthly/kd_490/1997/ESACCI-OC-L3S-K_490-MERGED-1M_MONTHLY_4km_GEO_PML_KD490_Lee-199709-fv6.0_kd_490.tif
 ```
 
 ## Time axis
@@ -68,7 +90,16 @@ sbatch --export=ALL,ESACCI_YEARS=2025,ESACCI_LIMIT=2 hpc/pawsey/esacci-cog.slurm
 sbatch hpc/pawsey/esacci-cog.slurm
 # the 5-day series (index with ESACCI_CADENCE=5day as well)
 sbatch --export=ALL,ESACCI_CADENCE=5day hpc/pawsey/esacci-cog.slurm
+# the kd product (kd_490 and its bias and RMSD), monthly and 5-day
+sbatch --export=ALL,ESACCI_PRODUCT=kd hpc/pawsey/esacci-cog.slurm
+sbatch --export=ALL,ESACCI_PRODUCT=kd,ESACCI_CADENCE=5day hpc/pawsey/esacci-cog.slurm
 ```
+
+`ESACCI_PRODUCT` selects the THREDDS product folder and its three
+variables (`ESACCI_VARS` overrides them). The COGs of the three kd
+variables are about 75 GB monthly and 330 GB 5-day, from the sizes of the
+chlor_a COGs (25 and 110 GB per variable) and the kd trial (about 75 MB
+per monthly COG).
 
 Index over the local COGs, remapped to the public Acacia URL, then publish to
 scratch from a login node (the source.coop keys last one hour):
@@ -111,10 +142,14 @@ A republish leaves the previous Icechunk repository's objects behind:
 
 ## Open points
 
-- Variables: the job converts `chlor_a`, `chlor_a_log10_bias` and
-  `chlor_a_log10_rmsd` from each download (`ESACCI_VARS`); the per-sensor
+- Variables: the job converts the three data variables of a product from
+  each download (`ESACCI_PRODUCT`, `ESACCI_VARS`); the per-sensor
   observation counts in the same files are not converted. Each variable is
-  its own dataset (`ESACCI_VAR`).
+  its own dataset (`ESACCI_VAR`). The `iop` and `rrs` products are not
+  converted.
+- Thumbnails: `chlor_a` and `kd_490` are drawn on a log10 stretch, so
+  their collections have no `renders` entry; the bias and RMSD variables
+  are stretched linearly and have one.
 - Annual and 8-day cadences are not planned.
 - Re-runs skip COGs already written; a file changed upstream under the same
   name is not detected (v6.0 is a fixed release, extended by new files).

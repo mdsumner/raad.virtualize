@@ -14,12 +14,15 @@
 #   sbatch hpc/pawsey/esacci-cog.slurm
 #   sbatch --export=ALL,ESACCI_YEARS="2024 2025",ESACCI_LIMIT=2 hpc/pawsey/esacci-cog.slurm
 #   sbatch --export=ALL,ESACCI_CADENCE=5day hpc/pawsey/esacci-cog.slurm
+#   sbatch --export=ALL,ESACCI_PRODUCT=kd hpc/pawsey/esacci-cog.slurm
 #
 #   ESACCI_CADENCE  monthly (default), 5day or daily: the THREDDS folder
-#   ESACCI_CATALOG  THREDDS catalog.xml (default the v6.0 geographic chlor_a
-#                   catalog of ESACCI_CADENCE)
+#   ESACCI_PRODUCT  THREDDS product folder: chlor_a (default) or kd
+#   ESACCI_CATALOG  THREDDS catalog.xml (default the v6.0 geographic
+#                   catalog of ESACCI_PRODUCT and ESACCI_CADENCE)
 #   ESACCI_VARS     netCDF variables, space separated (default chlor_a
-#                   chlor_a_log10_bias chlor_a_log10_rmsd)
+#                   chlor_a_log10_bias chlor_a_log10_rmsd for chlor_a,
+#                   kd_490 kd_490_bias kd_490_rmsd for kd)
 #   ESACCI_YEARS    years, space separated (default every year)
 #   ESACCI_LIMIT    convert at most N netCDF files (smoke test)
 #   ESACCI_OUT      local COG root (default $MYSCRATCH/esacci-oc/cog)
@@ -46,8 +49,14 @@ command -v rclone > /dev/null || module load "${RCLONE_MODULE:-rclone/1.68.1}"
 command -v rclone > /dev/null || { echo "esacci-cog: no rclone" >&2; exit 1; }
 
 CADENCE=${ESACCI_CADENCE:-monthly}
-CATALOG=${ESACCI_CATALOG:-https://www.oceancolour.org/thredds/catalog/cci/v6.0-release/geographic/$CADENCE/chlor_a/catalog.xml}
-VARS=${ESACCI_VARS:-chlor_a chlor_a_log10_bias chlor_a_log10_rmsd}
+PRODUCT=${ESACCI_PRODUCT:-chlor_a}
+case "$PRODUCT" in
+  chlor_a) DEFAULT_VARS="chlor_a chlor_a_log10_bias chlor_a_log10_rmsd" ;;
+  kd)      DEFAULT_VARS="kd_490 kd_490_bias kd_490_rmsd" ;;
+  *) echo "esacci-cog: ESACCI_PRODUCT must be chlor_a or kd" >&2; exit 1 ;;
+esac
+CATALOG=${ESACCI_CATALOG:-https://www.oceancolour.org/thredds/catalog/cci/v6.0-release/geographic/$CADENCE/$PRODUCT/catalog.xml}
+VARS=${ESACCI_VARS:-$DEFAULT_VARS}
 OUT=${ESACCI_OUT:-$MYSCRATCH/esacci-oc/cog}
 TMP=$(dirname "$OUT")/download
 REMOTE=${ESACCI_REMOTE-pawsey1197:aad-derived/esacci-oc}
