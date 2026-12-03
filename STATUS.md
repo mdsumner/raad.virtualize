@@ -9,12 +9,7 @@ Last updated 2026-12-03.
 
 ## Pull requests in flight
 
-- #154 (`esacci-cog-weekly`): the ESA CCI COG job weekly on Setonix
-  (scrontab, Sundays 00:47 AWST, ahead of trend.chl's weekly run), and a
-  lock so that COG runs do not share the download directory at once.
-- #155 (`esacci-kd-datasets`, on #154): the six ESA CCI `kd` datasets, published
-  2026-12-03: their assertion documents, `datasets.tsv` rows, README,
-  `product.json` and assertion cards.
+None.
 
 Merged since the last update: #125 (assertion step), #128 (header-signed
 DeleteObject in `s3_sync.py`), #129 (`verify --plan-remap`), #130 (named
@@ -32,7 +27,9 @@ weekly published check), #146 (its report on the Datasets page), #147
 (the standing job for the `append` datasets), #148 (OISST through the
 job, the weekly schedule), #149 (G02202 south through the job), #150 (G02202 north through the
 job), #151 (ASI south through the job), #152 (the ASI grist window, the
-G02202 south test copy retired), #153 (the ESA CCI `kd` product).
+G02202 south test copy retired), #153 (the ESA CCI `kd` product), #154
+(the ESA CCI COG job weekly on Setonix, a lock on the download directory),
+#155 (the six ESA CCI `kd` datasets, published 2026-12-03).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -384,6 +381,8 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
   #154 runs it weekly on Setonix (`hpc/pawsey/scrontab.txt`, Sundays 00:47
   AWST) for chlor_a and kd, monthly and 5-day. Test run, job 54104066
   (2026-12-03, from the branch): 2 min 57 s, all four current, status 0.
+  Installed 2026-12-03 with `scron` (`05-raad.virtualize`), scrontab job
+  54118184; first run Sunday 2026-12-06.
   The indexes on source.coop are rebuilt from the COGs by hand.
 - The grist verify read whole fields of `mdim.vrt` from the upstream
   server (LEDGER, 2026-11-29): about 26 minutes for ASI in `verify` and
