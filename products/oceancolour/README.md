@@ -15,6 +15,19 @@ forms common to every group (`mdim.vrt`, `kerchunk/`, `icechunk/`, `flat/`,
 - `esacci-oc-v6.0-monthly-chlor_a_log10_bias`,
   `esacci-oc-v6.0-monthly-chlor_a_log10_rmsd`: the per-pixel log10 bias and
   root mean square difference of `chlor_a`, from the same files.
+- `esacci-oc-v6.0-monthly-kd_490`: the diffuse attenuation coefficient of
+  downwelling irradiance at 490 nm (m-1; Lee 2005, with pure-water
+  backscatter from Zhang 2009), on the same grid, monthly from 1997-09.
+  COGs written from the netCDF files at
+  https://www.oceancolour.org/thredds/catalog/cci/v6.0-release/geographic/monthly/kd/catalog.html
+  with values unchanged and the netCDF fill as NaN.
+- `esacci-oc-v6.0-monthly-kd_490_bias`,
+  `esacci-oc-v6.0-monthly-kd_490_rmsd`: the per-pixel bias and root mean
+  square difference of `kd_490` (m-1), from the same files.
+
+Each variable is also published at the 5-day cadence, from the `5day`
+folders of the same release (`esacci-oc-v6.0-5day-<variable>`, from
+1997-09-03).
 
 Citation: Ocean Colour Climate Change Initiative dataset, Version 6.0,
 European Space Agency, available online at

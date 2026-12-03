@@ -6,8 +6,9 @@ Build of the ESA Ocean Colour CCI v6.0 indexes in the `oceancolour/` group of
 `ausantarctic/ausantarctic-scratch`. The THREDDS server at
 www.oceancolour.org is distant and slow for range reads, so the selected
 variables are copied once as COGs to Pawsey Acacia and the virtual forms
-reference the COGs (the GHRSST pattern), not the netCDF files. Monthly
-`chlor_a`, with its log10 bias and RMSD, are the first datasets.
+reference the COGs (the GHRSST pattern), not the netCDF files. The
+datasets are `chlor_a` with its log10 bias and RMSD, and `kd_490` with its
+bias and RMSD (published 2026-12-03), each monthly and 5-day.
 
 ## Products
 

@@ -12,6 +12,9 @@ Last updated 2026-12-03.
 - #154 (`esacci-cog-weekly`): the ESA CCI COG job weekly on Setonix
   (scrontab, Sundays 00:47 AWST, ahead of trend.chl's weekly run), and a
   lock so that COG runs do not share the download directory at once.
+- #155 (`esacci-kd-datasets`, on #154): the six ESA CCI `kd` datasets, published
+  2026-12-03: their assertion documents, `datasets.tsv` rows, README,
+  `product.json` and assertion cards.
 
 Merged since the last update: #125 (assertion step), #128 (header-signed
 DeleteObject in `s3_sync.py`), #129 (`verify --plan-remap`), #130 (named
@@ -68,6 +71,7 @@ needs no step.
 | ibcso | ibcso-v2, ibcso-annual-2024, ibcso-annual-2025 | done (EPSG:9354, 4 arrays each) | done | direct | Republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. Deleted 2026-11-28 (CLI credentials): 70 old Icechunk objects and 4 per-array STAC items (`stac/items/{bed,ice_surface,rid,tid}.json`) in each, and the two `v2/cog/` `.aux.xml` sidecars, after a check that every leftover predated the step 5 publish. Without the sidecars, `bed.tif` and `ice_surface.tif` report the band description `elevation`, as the annual COGs do (LEDGER, 2026-11-28). Each store equals its build, and `verify-published` passes again |
 | gebco | gebco-2024, gebco-2025, gebco-2026 | done (EPSG:4326, `elevation`) | done | direct | Republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. The 48, 43 and 43 old Icechunk objects were deleted 2026-11-28 (CLI credentials); each store equals its build, and `verify-published` passes again. The COGs at the product root are not touched Collections republished 2026-11-29 (`stac`, then `publish-stac`, main `ba09768`): the step 5 build ran without the product's publish config, so the collections had relative hrefs and no `self` or viewer link. Now absolute, with the viewer link and `nodata` -32767 (datacube v2.3.0); the stores are unchanged |
 | oceancolour | esacci-oc-v6.0-{monthly, 5day}-{chlor_a, chlor_a_log10_bias, chlor_a_log10_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | Republished 2026-11-28 from main `7ab63b8` (A, O, V), built on the VM from the public COGs (`ESACCI_COG_ROOT=public`, plain clone), every step with `config/source-coop.sh`: `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each, six assertions applied to each (the base array and five overview levels). The sources are public HTTPS paths in place of Setonix scratch paths, and the coordinates are exact (LEDGER, 2026-11-28). `chlor_a_log10_bias` and `chlor_a_log10_rmsd` have a render; `chlor_a` has a log10 stretch, which a render cannot state. Old Icechunk objects deleted (115 monthly `chlor_a`, 80 each for the other monthly, 65 each 5-day); each store equals its build with nothing extra. The group catalog republished (`catalog.sh products/oceancolour config/source-coop.sh check publish`). The published `mdim.vrt` and Icechunk forms read anonymously as EPSG:4326 with the asserted transform |
+| oceancolour | esacci-oc-v6.0-{monthly, 5day}-{kd_490, kd_490_bias, kd_490_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | First published 2026-12-03, built on the VM from the public COGs (plain clone at `72fd574` with the documents): `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each. `kd_490` has a log10 stretch and no render; `kd_490_bias` and `kd_490_rmsd` have a render |
 | imos-tracking | meop-ctd-2024, meop-ctd-tags | n/a (profiles) | n/a | n/a (not a grid) | Nothing to republish |
 | access-esm | access-esm1-6.historical.ocean-3d-temp-1mon-mean | n/a (tripolar ocean grid) | n/a | not drawable as an affine grid | Nothing to republish |
 
@@ -190,9 +194,16 @@ Products and sources:
     54042359), 5-day 6,381 from 2,127 (job 54042360, which failed on one
     download, 2001-11-22; job 54101971 converted it). Each upload check
     found 0 differences. The weekly job (#154) keeps them current.
-  - Next: the assertion documents, from `gdal.Open` on the uploaded COGs;
-  - the builds from the public COGs and the publish, with the
-    `datasets.tsv` rows, the group README and `product.json`.
+  - Assertion documents (2026-12-03): `gdal.Open` on all 7,428 kd COGs
+    (GDAL 3.13.3) gives EPSG:4326, 8640 x 4320, the geotransform
+    (-180, 1/24, 0, 90, 0, -1/24) and `AREA_OR_POINT=Area` in each; the kd
+    netCDF files hold the `crs` variable with no datum and no
+    `grid_mapping` attribute on the kd variables (OPeNDAP DAS).
+  - Published 2026-12-03 (Michael's go), built on the VM from the public
+    COGs in a plain clone (`72fd574` with the documents): `verify` and
+    `verify-published` 117 SAME, 0 DIFFERENT for each, grist rows agree,
+    the documents applied to the base array and five overview levels. The
+    `oceancolour` catalog lists 12 datasets, 12 published.
 
   The release has no euphotic depth variable. A euphotic depth computed
   from `kd_490` would be a derived product, not an index.
