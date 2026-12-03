@@ -1,4 +1,12 @@
 #!/bin/bash --login
+#SBATCH --job-name=esacci-cog-weekly
+#SBATCH --account=pawsey1362
+#SBATCH --partition=work
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --time=03:00:00
+#SBATCH --output=esacci-cog-weekly-%j.out
 # Weekly update of the ESA CCI COGs on Acacia: chlor_a and kd, monthly and
 # 5-day, through hpc/pawsey/esacci-cog.slurm one after another in one
 # allocation. Each run lists its THREDDS catalog and converts only the
@@ -6,7 +14,7 @@
 # takes a few minutes. Run by hpc/pawsey/scrontab.txt, or by hand from the
 # repository root:
 #
-#   sbatch --cpus-per-task=16 --time=03:00:00 hpc/pawsey/esacci-cog-weekly.sh
+#   sbatch hpc/pawsey/esacci-cog-weekly.sh
 #
 # A failed run is reported and the next one still runs; the exit status is
 # 1 when any run failed.
