@@ -39,7 +39,8 @@
 #                   modules need an explicit version)
 #
 # COGs already under ESACCI_OUT, or listed under ESACCI_REMOTE, are skipped,
-# so a job that runs out of time is resubmitted as is. rclone runs on the
+# so a job that runs out of time is resubmitted as is. hpc/pawsey/scrontab.txt
+# runs all four product and cadence pairs weekly (esacci-cog-weekly.sh). rclone runs on the
 # host with its own configuration (no keys in the job or the environment).
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:-$PWD}"
@@ -63,6 +64,13 @@ REMOTE=${ESACCI_REMOTE-pawsey1197:aad-derived/esacci-oc}
 WORKERS=${ESACCI_WORKERS:-8}
 SIF=${SIF:-$MYSOFTWARE/sif_lib/gdal-r-python-extras_2026-10-25.sif}
 mkdir -p "$OUT" "$TMP"
+
+# one run at a time: runs share the download directory and done.txt, so a
+# second run (the weekly job, or another submitted by hand) waits up to an
+# hour for the first
+LOCK=$(dirname "$OUT")/esacci-cog.lock
+exec 9> "$LOCK"
+flock -w 3600 9 || { echo "esacci-cog: another run holds $LOCK" >&2; exit 1; }
 
 # COGs already in the bucket, by name
 DONE=$(dirname "$OUT")/done.txt
