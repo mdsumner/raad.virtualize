@@ -38,7 +38,8 @@ listing where the files are on a filesystem the job can read
 - **NCI Gadi**: `/g/data` sources (Bluelink). `hpc/nci/standing.pbs` with
   `standing.tsv` already lists, checks staleness and submits builds. Its
   publish runs on copyq.
-- **Pawsey** (`hpc/pawsey/`): the ESA CCI COGs.
+- **Pawsey** (`hpc/pawsey/`): the ESA CCI COGs, updated weekly by a
+  scrontab job (`hpc/pawsey/scrontab.txt`; [ESA CCI](esacci-oc.md)).
 - **GitHub Actions**: jobs that need no mount and no credentials: the
   assertion cards and the published check (increment 2). Actions cannot
   read `/g/data`, so a check reads a plan's sources through the store's own

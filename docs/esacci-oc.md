@@ -95,6 +95,31 @@ sbatch --export=ALL,ESACCI_PRODUCT=kd hpc/pawsey/esacci-cog.slurm
 sbatch --export=ALL,ESACCI_PRODUCT=kd,ESACCI_CADENCE=5day hpc/pawsey/esacci-cog.slurm
 ```
 
+Runs take a lock (`esacci-cog.lock` beside the COG root), since they share
+the download directory and the list of COGs already uploaded: a second run
+waits up to an hour for the first, then fails.
+
+### Weekly update
+
+v6.0 is extended by new files, and nothing else adds them to Acacia. The
+scrontab fragment `hpc/pawsey/scrontab.txt` runs `esacci-cog-weekly.sh`
+on Sundays at 00:47 AWST: the four product and cadence pairs one after
+another, each converting only the files with no COGs in the bucket. It
+runs ahead of trend.chl's weekly run (04:29 AWST), which reads the 5-day
+`chlor_a` COGs. The command pulls `main` in `$MYSOFTWARE/raad.virtualize`
+first. Installed with scron (AustralianAntarcticDivision/trend,
+`tools/scron`):
+
+```sh
+cd $MYSOFTWARE/raad.virtualize
+scron enable 05-raad.virtualize hpc/pawsey/scrontab.txt
+scron diff
+scron install
+```
+
+The weekly job updates the COGs only; the indexes on source.coop are
+rebuilt from them by hand (Build from the public COGs).
+
 `ESACCI_PRODUCT` selects the THREDDS product folder and its three
 variables (`ESACCI_VARS` overrides them). The COGs of the three kd
 variables are about 75 GB monthly and 330 GB 5-day, from the sizes of the

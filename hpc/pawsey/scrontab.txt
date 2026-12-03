@@ -1,0 +1,22 @@
+## Weekly update of the ESA CCI COGs on Acacia, on Setonix. Times are
+## Setonix local (AWST). A scrontab FRAGMENT: never `scrontab` this file
+## directly (that replaces the whole per-user crontab). Select it and
+## install with scron from AustralianAntarcticDivision/trend (tools/scron):
+##   scron enable 05-raad.virtualize hpc/pawsey/scrontab.txt
+##   scron diff; scron install
+## Sundays 00:47, ahead of trend.chl's weekly run (04:29), which reads the
+## 5-day chlor_a COGs. The command pulls main first, so a merged change
+## applies from the next run. Resources as esacci-cog.slurm: 16 CPUs and
+## the default memory per CPU. The job keeps one id across runs, so each
+## run is a duplicate record:
+##   sacct -D -j <jobid> --format=JobID,Start,Elapsed,MaxRSS
+## and --open-mode=append keeps every run's output in the one log file.
+#SCRON --job-name=esacci-cog-weekly
+#SCRON --account=pawsey1362
+#SCRON --partition=work
+#SCRON --nodes=1 --ntasks=1 --cpus-per-task=16
+#SCRON --time=03:00:00
+#SCRON --chdir=/software/projects/pawsey1362/mdsumner/raad.virtualize
+#SCRON --output=/scratch/pawsey1362/mdsumner/esacci-oc/esacci-cog-weekly-%j.out
+#SCRON --open-mode=append
+47 0 * * 0 git pull -q --ff-only origin main; bash -l hpc/pawsey/esacci-cog-weekly.sh

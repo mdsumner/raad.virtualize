@@ -5,13 +5,13 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-02.
+Last updated 2026-12-03.
 
 ## Pull requests in flight
 
-- #153 (`esacci-kd490`): ESA CCI `kd` product: the file pattern takes the
-  `KD490_Lee` tag, the Setonix COG job takes `ESACCI_PRODUCT=kd`, a log10
-  thumbnail for `kd_490`. No COGs or stores published yet.
+- #154 (`esacci-cog-weekly`): the ESA CCI COG job weekly on Setonix
+  (scrontab, Sundays 00:47 AWST, ahead of trend.chl's weekly run), and a
+  lock so that COG runs do not share the download directory at once.
 
 Merged since the last update: #125 (assertion step), #128 (header-signed
 DeleteObject in `s3_sync.py`), #129 (`verify --plan-remap`), #130 (named
@@ -29,7 +29,7 @@ weekly published check), #146 (its report on the Datasets page), #147
 (the standing job for the `append` datasets), #148 (OISST through the
 job, the weekly schedule), #149 (G02202 south through the job), #150 (G02202 north through the
 job), #151 (ASI south through the job), #152 (the ASI grist window, the
-G02202 south test copy retired).
+G02202 south test copy retired), #153 (the ESA CCI `kd` product).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -185,10 +185,12 @@ Products and sources:
   as six datasets, monthly and 5-day, as for chlor_a
   (`docs/esacci-oc.md`, Products). A trial on the VM converted two 2025
   monthly files (six COGs, each equal to its netCDF) and built
-  `kd_490` and `kd_490_bias` over them, every step but `verify`. Next:
-  - the COG job on Setonix (`ESACCI_PRODUCT=kd`, monthly, then 5-day),
-    which writes about 75 GB and 330 GB to Acacia;
-  - the assertion documents, from `gdal.Open` on the uploaded COGs;
+  `kd_490` and `kd_490_bias` over them, every step but `verify`.
+  - COGs on Acacia (2026-12-03): monthly 1,047 from 349 files (job
+    54042359), 5-day 6,381 from 2,127 (job 54042360, which failed on one
+    download, 2001-11-22; job 54101971 converted it). Each upload check
+    found 0 differences. The weekly job (#154) keeps them current.
+  - Next: the assertion documents, from `gdal.Open` on the uploaded COGs;
   - the builds from the public COGs and the publish, with the
     `datasets.tsv` rows, the group README and `product.json`.
 
@@ -367,6 +369,11 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
 
   Every DIFFERENT count was 0. Bluelink (NCI, `hpc/nci/standing.pbs`) and
   ESA CCI (Pawsey) are current.
+- The ESA CCI COGs on Acacia had no update job; the COG job ran by hand.
+  #154 runs it weekly on Setonix (`hpc/pawsey/scrontab.txt`, Sundays 00:47
+  AWST) for chlor_a and kd, monthly and 5-day. Test run, job 54104066
+  (2026-12-03, from the branch): 2 min 57 s, all four current, status 0.
+  The indexes on source.coop are rebuilt from the COGs by hand.
 - The grist verify read whole fields of `mdim.vrt` from the upstream
   server (LEDGER, 2026-11-29): about 26 minutes for ASI in `verify` and
   again in `verify-published`. `config/seaice-asi-amsr2.sh` now sets
