@@ -163,6 +163,30 @@ jobs:
             group: oceancolour
             config: config/esacci-oc.sh
             env: ESACCI_CADENCE=5day ESACCI_VAR=chlor_a_log10_rmsd
+          - dataset: esacci-oc-v6.0-monthly-kd_490
+            group: oceancolour
+            config: config/esacci-oc.sh
+            env: ESACCI_CADENCE=monthly ESACCI_VAR=kd_490
+          - dataset: esacci-oc-v6.0-monthly-kd_490_bias
+            group: oceancolour
+            config: config/esacci-oc.sh
+            env: ESACCI_CADENCE=monthly ESACCI_VAR=kd_490_bias
+          - dataset: esacci-oc-v6.0-monthly-kd_490_rmsd
+            group: oceancolour
+            config: config/esacci-oc.sh
+            env: ESACCI_CADENCE=monthly ESACCI_VAR=kd_490_rmsd
+          - dataset: esacci-oc-v6.0-5day-kd_490
+            group: oceancolour
+            config: config/esacci-oc.sh
+            env: ESACCI_CADENCE=5day ESACCI_VAR=kd_490
+          - dataset: esacci-oc-v6.0-5day-kd_490_bias
+            group: oceancolour
+            config: config/esacci-oc.sh
+            env: ESACCI_CADENCE=5day ESACCI_VAR=kd_490_bias
+          - dataset: esacci-oc-v6.0-5day-kd_490_rmsd
+            group: oceancolour
+            config: config/esacci-oc.sh
+            env: ESACCI_CADENCE=5day ESACCI_VAR=kd_490_rmsd
     env:
       SCRATCH: https://data.source.coop/ausantarctic/ausantarctic-scratch
     steps:
