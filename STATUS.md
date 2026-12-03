@@ -12,7 +12,7 @@ Last updated 2026-12-03.
 - #154 (`esacci-cog-weekly`): the ESA CCI COG job weekly on Setonix
   (scrontab, Sundays 00:47 AWST, ahead of trend.chl's weekly run), and a
   lock so that COG runs do not share the download directory at once.
-- `esacci-kd-datasets` (on #154): the six ESA CCI `kd` datasets, published
+- #155 (`esacci-kd-datasets`, on #154): the six ESA CCI `kd` datasets, published
   2026-12-03: their assertion documents, `datasets.tsv` rows, README,
   `product.json` and assertion cards.
 
