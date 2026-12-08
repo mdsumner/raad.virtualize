@@ -30,7 +30,7 @@ job), #151 (ASI south through the job), #152 (the ASI grist window, the
 G02202 south test copy retired), #153 (the ESA CCI `kd` product), #154
 (the ESA CCI COG job weekly on Setonix, a lock on the download directory),
 #155 (the six ESA CCI `kd` datasets, published 2026-12-03), #157
-(the ACCESS-OM2-01 standing row enabled).
+(the ACCESS-OM2-01 standing row enabled), #158 (its dry run on Gadi).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -227,17 +227,33 @@ Products and sources:
     #156) and is complete: 734 source files (732 months and the two grid
     files), `store.sqlite` 43 MB, every form in `out/` and `verify.json`,
     written between 15:08 and 15:13 AEDT. No hand-off ran:
-    bowerbird-byterefs has no release for the dataset. Next: a build and
-    hand-off submitted by hand (`bran-build.pbs`, then
-    `standing-handoff.pbs` held on it, with the `-v` list `standing.pbs`
-    passes).
-  - The same dry run reported `would-build` for `bluelink-daily-temp`: the
+    bowerbird-byterefs has no release for the dataset.
+  - Rebuilt from `main` by hand, 2026-12-08 (`bran-build.pbs`, job
+    186342380, 48 cores, 2 min 20 s, exit 0): every form in `out/`. The
+    build of 2026-11-24 is kept beside it with the suffix `.20261124`.
+  - Verified 2026-12-08 (`standing-handoff.pbs` with `HANDOFF_PR=0`, job
+    186365950, 1 min 53 s): build `20261208T070001Z-5b9614d`, 557,050 refs
+    over 734 sources. 18 windows (six each of `surface_pot_temp`,
+    `geolon_t`, `geolat_t`) SAME in the VRT, kerchunk and Icechunk forms
+    against the plan, 0 DIFFERENT; scale and fill agree; 10 of the 22,280
+    grist rows checked, all agreeing. THREDDS answered some first requests
+    with HTTP error code 0, and the retries read.
+  - Released 2026-12-08 (20:51 UTC) in mdsumner/bowerbird-byterefs, by
+    hand with `gh` installed in a local directory on Gadi (the host has
+    none): `<dataset>@20261208T070001Z-5b9614d`, six files (`plan.vrt`,
+    the three `refs_*.parquet`, `sources.parquet`, `sources.meta.tsv`).
+    The git record is the branch
+    `standing/<dataset>-20261208T070001Z-5b9614d` (`cce2719`), pull
+    request bowerbird-byterefs #6, open; merging it adopts the build.
+  - Two earlier hand-off submits stopped before `verify`: no
+    bowerbird-byterefs clone on Gadi (186342394), and a cut-off `SIF`
+    path (186358803).
+  - The dry run reported `would-build` for `bluelink-daily-temp`: the
     listing directory held no earlier `gdata_gb6_bran` listing and the
     scratch directory `bluelink-daily-temp` no build record. No
     `rv-standing` job was queued. So the standing chain has not run for
     Bluelink on Gadi; starting it builds `temp` and hands it off.
-  - The hand-off makes a public release in bowerbird-byterefs. The
-    source.coop publish is a separate step on Michael's go.
+  - Not published to source.coop: a separate step on Michael's go.
   - `PRODUCT_GROUP=cosima` has no `products/cosima/` (no `groups.tsv` row,
     `product.json` or `datasets.tsv`), so no catalog lists the dataset.
   - The name of the author and the form of the confirmation are not
