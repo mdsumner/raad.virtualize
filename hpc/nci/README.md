@@ -93,6 +93,11 @@ publish is not part of the chain: after the pull request, submit
 replaced or removed on `/g/data` shows in the next run's stale check and
 triggers a rebuild.
 
+`publish-login.sh <config>` publishes a built dataset from a login node
+without a queue, for a build of a few minutes: `stac` with the target's
+public hrefs, `verify`, `publish`, `verify-published`. The keys are
+exported first; `DRY_RUN=1` prints the target and stops.
+
 Once, on a login node: a bowerbird-byterefs checkout that can push, at
 `/g/data/$PROJECT/$USER/bowerbird-byterefs` (or `BBR` in `-v`), and `gh`
 on `PATH`, signed in. Then start the chain:

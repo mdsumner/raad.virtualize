@@ -1,0 +1,18 @@
+# Datasets of the group. One row per dataset: dataset name, dataset config,
+# its settings (comma separated, as qsub -v takes them), title. Lines starting
+# with # are skipped. The catalog lists every row; catalog.sh check fails
+# when a row has no published collection.
+# Declared facts (py/site_published.py shows them on the Datasets page):
+# update_model fixed (sources never change; a new release is a new
+# dataset), append (new files only), append-rewrite (new files, and the
+# newest are rewritten in place for a while) or rewrite (files rewritten
+# in place at any time); upstream_cadence, how often the publisher adds
+# files; bytes_owner, project (COGs the project writes) or publisher;
+# bytes_at, where the referenced files are. Build parameters (corpus
+# source, hold-back) stay in the dataset config. owner is research (the
+# research team builds and publishes the store), production (the production
+# team does, from its product repo), or designated (research today, decided on
+# 2026-11-22 to move to production once the store passes the four criteria:
+# metadata declared, codecs read everywhere, shape settled, backlog frozen).
+dataset	config	env	title	update_model	upstream_cadence	bytes_owner	bytes_at	owner
+access-om2-01.iaf-cycle4.ocean-2d-surface_pot_temp-1-daily-mean	config/access-om2-01.sh	OM201_STEM=ocean-2d-surface_pot_temp-1-daily-mean	Daily surface potential temperature (surface_pot_temp), 0.1 degree, 1958-2018, with the 2D cell centres geolon_t, geolat_t	fixed	none (completed model run)	publisher	https://thredds.nci.org.au/thredds/fileServer/cj50/	research
