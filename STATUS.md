@@ -30,7 +30,8 @@ job), #151 (ASI south through the job), #152 (the ASI grist window, the
 G02202 south test copy retired), #153 (the ESA CCI `kd` product), #154
 (the ESA CCI COG job weekly on Setonix, a lock on the download directory),
 #155 (the six ESA CCI `kd` datasets, published 2026-12-03), #157
-(the ACCESS-OM2-01 standing row enabled), #158 (its dry run on Gadi).
+(the ACCESS-OM2-01 standing row enabled), #158 (its dry run on Gadi), #159
+(its rebuild, verify and release).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -244,7 +245,8 @@ Products and sources:
     the three `refs_*.parquet`, `sources.parquet`, `sources.meta.tsv`).
     The git record is the branch
     `standing/<dataset>-20261208T070001Z-5b9614d` (`cce2719`), pull
-    request bowerbird-byterefs #6, open; merging it adopts the build.
+    request bowerbird-byterefs #6, merged 2026-12-08 (`ddddb31`): the build
+    is adopted.
   - Two earlier hand-off submits stopped before `verify`: no
     bowerbird-byterefs clone on Gadi (186342394), and a cut-off `SIF`
     path (186358803).
@@ -253,9 +255,20 @@ Products and sources:
     scratch directory `bluelink-daily-temp` no build record. No
     `rv-standing` job was queued. So the standing chain has not run for
     Bluelink on Gadi; starting it builds `temp` and hands it off.
-  - Not published to source.coop: a separate step on Michael's go.
-  - `PRODUCT_GROUP=cosima` has no `products/cosima/` (no `groups.tsv` row,
-    `product.json` or `datasets.tsv`), so no catalog lists the dataset.
+  - Not published to source.coop. Michael's go, 2026-12-08, on the
+    assumption that the citation statements were covered; they were not
+    (the published forms carried the licence identifier only). The group
+    `products/cosima/` now holds them (`README.md`, "Licence and
+    citation"): the licence, the model description paper (Kiss et al.
+    2020) and the COSIMA acknowledgement. No data DOI for the 0.1 degree
+    cycle 4 output in cj50 was found; the wording is to be checked against
+    `/g/data/cj50/access-om2/license.txt` and the author's statement
+    before the publish.
+  - Publish, when the wording is settled: `hpc/nci/publish-login.sh
+    config/access-om2-01.sh` on a Gadi login node with the scratch
+    product's keys (dry run tested on the VM only), then `catalog.sh
+    products/cosima config/source-coop.sh check publish` and the root
+    catalog.
   - The name of the author and the form of the confirmation are not
     recorded here.
 - Listing corpus (aad-filelist):
