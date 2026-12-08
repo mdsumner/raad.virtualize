@@ -29,7 +29,8 @@ job, the weekly schedule), #149 (G02202 south through the job), #150 (G02202 nor
 job), #151 (ASI south through the job), #152 (the ASI grist window, the
 G02202 south test copy retired), #153 (the ESA CCI `kd` product), #154
 (the ESA CCI COG job weekly on Setonix, a lock on the download directory),
-#155 (the six ESA CCI `kd` datasets, published 2026-12-03).
+#155 (the six ESA CCI `kd` datasets, published 2026-12-03), #157
+(the ACCESS-OM2-01 standing row enabled).
 #126 (viewer, browser step, STAC renders and viewer link) and #127 (this
 file) merged on 2026-11-27. xpystac, checked before #126 merged,
 opens an asset by media type: `application/vnd+zarr` opened the kerchunk
@@ -214,15 +215,27 @@ Products and sources:
 - ACCESS-OM2-01 (`config/access-om2-01.sh`, cj50 licence CC BY-NC-ND 4.0):
   an author of the dataset confirmed to Michael that the index is welcome
   and may be published (relayed 2026-12-08; the hold dated from #116). The
-  `hpc/nci/standing.tsv` row is enabled. Still to do:
-  - Not built on Gadi yet. The Gadi chain needs `gdata/cj50` in `-l
-    storage` and `STANDING_STORAGE`, so the queued `rv-standing` job is
-    deleted and the chain started again (`hpc/nci/README.md`); a first run
-    with `STANDING_DRY=1,STANDING_ONCE=1` lists and checks without a build.
-  - The Gadi clone is detached at a fetch of 2026-11-24 (the #116 branch,
-    files dated 11:55, before the merge), so its `standing.tsv` row is
-    still commented out. A fetch of `main` there also brings the later
-    changes to `run.sh` and `config/bluelink.sh`.
+  `hpc/nci/standing.tsv` row is enabled (#157).
+  - Dry run on Gadi, 2026-12-08 (job 186337225, `STANDING_DRY=1`,
+    `STANDING_ONCE=1`, storage with `gdata/cj50`, 13 min): the cj50 listing
+    holds 131,990 files, 44.29 TB, unchanged since the listing of
+    2026-11-24 (`20261124T005552Z`). The stale check found a build record
+    (`sources.meta.tsv`) in the dataset's scratch directory with 0 stale
+    files, so the action was `none`: the standing job submits no build and
+    no hand-off for it.
+  - That build dates from 2026-11-24 (the #116 branch, before #117 to
+    #156) and is complete: 734 source files (732 months and the two grid
+    files), `store.sqlite` 43 MB, every form in `out/` and `verify.json`,
+    written between 15:08 and 15:13 AEDT. No hand-off ran:
+    bowerbird-byterefs has no release for the dataset. Next: a build and
+    hand-off submitted by hand (`bran-build.pbs`, then
+    `standing-handoff.pbs` held on it, with the `-v` list `standing.pbs`
+    passes).
+  - The same dry run reported `would-build` for `bluelink-daily-temp`: the
+    listing directory held no earlier `gdata_gb6_bran` listing and the
+    scratch directory `bluelink-daily-temp` no build record. No
+    `rv-standing` job was queued. So the standing chain has not run for
+    Bluelink on Gadi; starting it builds `temp` and hands it off.
   - The hand-off makes a public release in bowerbird-byterefs. The
     source.coop publish is a separate step on Michael's go.
   - `PRODUCT_GROUP=cosima` has no `products/cosima/` (no `groups.tsv` row,
@@ -390,8 +403,9 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
   - ASI south: 7 new, to 2026-11-28; 41 SAME; 76 old objects deleted in
     each Icechunk prefix.
 
-  Every DIFFERENT count was 0. Bluelink (NCI, `hpc/nci/standing.pbs`) and
-  ESA CCI (Pawsey) are current.
+  Every DIFFERENT count was 0. ESA CCI (Pawsey) is current. Bluelink
+  (NCI) was republished by hand on 2026-11-28; `hpc/nci/standing.pbs` has
+  not run for it (dry run of 2026-12-08, dangling threads).
 - The ESA CCI COGs on Acacia had no update job; the COG job ran by hand.
   #154 runs it weekly on Setonix (`hpc/pawsey/scrontab.txt`, Sundays 00:47
   AWST) for chlor_a and kd, monthly and 5-day. Test run, job 54104066
