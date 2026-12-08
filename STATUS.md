@@ -5,7 +5,7 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-03.
+Last updated 2026-12-08.
 
 ## Pull requests in flight
 
@@ -211,9 +211,24 @@ Products and sources:
     Upstream granules changed later than that (2026-10-31 to 11-04) without
     a COG rewrite. For the production team to check whether those were data
     changes.
-- ACCESS-OM2-01 waits for COSIMA to confirm that an index may be published
-  (cj50 licence CC BY-NC-ND 4.0). Its `hpc/nci/standing.tsv` row is
-  commented out.
+- ACCESS-OM2-01 (`config/access-om2-01.sh`, cj50 licence CC BY-NC-ND 4.0):
+  an author of the dataset confirmed to Michael that the index is welcome
+  and may be published (relayed 2026-12-08; the hold dated from #116). The
+  `hpc/nci/standing.tsv` row is enabled. Still to do:
+  - Not built on Gadi yet. The Gadi chain needs `gdata/cj50` in `-l
+    storage` and `STANDING_STORAGE`, so the queued `rv-standing` job is
+    deleted and the chain started again (`hpc/nci/README.md`); a first run
+    with `STANDING_DRY=1,STANDING_ONCE=1` lists and checks without a build.
+  - The Gadi clone is detached at a fetch of 2026-11-24 (the #116 branch,
+    files dated 11:55, before the merge), so its `standing.tsv` row is
+    still commented out. A fetch of `main` there also brings the later
+    changes to `run.sh` and `config/bluelink.sh`.
+  - The hand-off makes a public release in bowerbird-byterefs. The
+    source.coop publish is a separate step on Michael's go.
+  - `PRODUCT_GROUP=cosima` has no `products/cosima/` (no `groups.tsv` row,
+    `product.json` or `datasets.tsv`), so no catalog lists the dataset.
+  - The name of the author and the form of the confirmation are not
+    recorded here.
 - Listing corpus (aad-filelist):
   - BRAN2020 is a THREDDS dry run with no sizes. A size check of the
     Bluelink stores before 2010 waits for THREDDS HEAD access.

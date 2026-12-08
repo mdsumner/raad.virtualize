@@ -26,6 +26,9 @@
 # The 2019-2023 extension (01deg_jra55v140_iaf_cycle4_jra55v150_extension)
 # is in /g/data/ik11, which NCI does not publish, so it is not indexed.
 # Licence: /g/data/cj50/access-om2/license.txt, CC BY-NC-ND 4.0.
+# A COSIMA author confirmed to the maintainer that an index of byte
+# references may be published (STATUS.md, 2026-12-08). The index holds no
+# data values; the licence of the data is unchanged.
 OM201_ROOT=/g/data/cj50/access-om2/raw-output/access-om2-01/01deg_jra55v140_iaf_cycle4
 OM201_SOURCE=gdata_cj50_om2_01_iaf_cycle4
 OM201_STEM=${OM201_STEM:-ocean-2d-surface_pot_temp-1-daily-mean}

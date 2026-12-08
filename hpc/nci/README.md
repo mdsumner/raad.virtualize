@@ -103,6 +103,12 @@ qsub -P jk72 -l storage=gdata/gb6+gdata/jk72+scratch/jk72 \
   hpc/nci/standing.pbs
 ```
 
+The storage list names the project of every root in `standing.tsv`: with
+the ACCESS-OM2-01 row, `gdata/gb6+gdata/cj50+gdata/jk72+scratch/jk72` in
+both `-l storage` and `STANDING_STORAGE` (the account needs membership of
+`cj50`). Each run passes its list to the next, so a chain started with a
+shorter list is stopped (`qdel`) and started again.
+
 `STANDING_DRY=1` lists and checks without submitting builds,
 `STANDING_ONCE=1` without submitting the next run; drop both to start the
 chain. `qselect -N rv-standing -u $USER` shows the queued run; `qdel` it to
