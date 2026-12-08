@@ -1,7 +1,7 @@
 {
   "id": "cosima",
   "title": "COSIMA ACCESS-OM2 virtual stores",
-  "description": "Byte-reference indexes of COSIMA ACCESS-OM2-01 ocean and sea ice model output (0.1 degree, JRA55-do v1.4.0 interannual forcing, cycle 4, 1958-2018) on NCI (project cj50). No model data is copied; every form reads the original netCDF files from NCI THREDDS. Each dataset is published as a GDAL multidimensional VRT, kerchunk Parquet, an Icechunk repository with virtual references, a flat Parquet refs store and a STAC collection. The model output is licensed CC BY-NC-ND 4.0 by COSIMA; the indexes are published with the agreement of an author of the dataset. Drafts.",
+  "description": "Byte-reference indexes of COSIMA ACCESS-OM2-01 ocean and sea ice model output (0.1 degree, JRA55-do v1.4.0 interannual forcing, cycle 4, 1958-2018) on NCI (project cj50). No model data is copied; every form reads the original netCDF files from NCI THREDDS. Each dataset is published as a GDAL multidimensional VRT, kerchunk Parquet, an Icechunk repository with virtual references, a flat Parquet refs store and a STAC collection. The model output is licensed CC BY-NC-ND 4.0 (https://creativecommons.org/licenses/by-nc-nd/4.0/); the indexes are published with the agreement of an author of the dataset. Drafts.",
   "license": "CC-BY-NC-ND-4.0",
   "public_base": "https://data.source.coop/ausantarctic/ausantarctic-scratch/cosima"
 }

@@ -23,9 +23,12 @@ does not publish, and is not indexed.
 
 ## Licence and citation
 
-The model output is licensed CC BY-NC-ND 4.0 by COSIMA
-(`access-om2/license.txt` in cj50). That licence applies to any data read
-through these indexes. The indexes hold byte offsets and lengths and no
+The model output is licensed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License
+(https://creativecommons.org/licenses/by-nc-nd/4.0/), as stated in
+`access-om2/license.txt` in cj50. That licence applies to any data read
+through these indexes. The file states no citation; the citation and
+acknowledgement below follow COSIMA's published requests. The indexes hold byte offsets and lengths and no
 data values; they are published with the agreement of an author of the
 dataset.
 

@@ -261,9 +261,10 @@ Products and sources:
     `products/cosima/` now holds them (`README.md`, "Licence and
     citation"): the licence, the model description paper (Kiss et al.
     2020) and the COSIMA acknowledgement. No data DOI for the 0.1 degree
-    cycle 4 output in cj50 was found; the wording is to be checked against
-    `/g/data/cj50/access-om2/license.txt` and the author's statement
-    before the publish.
+    cycle 4 output in cj50 was found, and
+    `/g/data/cj50/access-om2/license.txt` (read 2026-12-08) is one
+    sentence that names the licence and its URL, with no citation. Whether
+    the author asked for other wording is for Michael to confirm.
   - Publish, when the wording is settled: `hpc/nci/publish-login.sh
     config/access-om2-01.sh` on a Gadi login node with the scratch
     product's keys (dry run tested on the VM only), then `catalog.sh
