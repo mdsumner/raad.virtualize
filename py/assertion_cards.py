@@ -32,6 +32,7 @@ projection differs from its assertion.
 
 import argparse
 import json
+import re
 import pathlib
 import struct
 import sys
@@ -118,6 +119,16 @@ def card_zarr(url, var, overlay=None):
     except Exception as e:  # noqa: BLE001 - report, do not stop the other forms
         return {"error": f"{type(e).__name__}: {e}"}
     v = next((x for x in c["variables"] if x["name"] == var), None)
+    lvl = re.search(r"_x(\d+)$", var)
+    sfx = ""
+    if v is None and lvl:
+        # an overview level <name>_x<f> rendered as a multiscales group
+        # (py/render_icechunk.py --levels multiscales): x<f>/<name>, whose
+        # dimensions drop the _x<f> suffix; restated in the flat naming
+        path = f"x{lvl.group(1)}/{var[: lvl.start()]}"
+        v = next((x for x in c["variables"] if x["name"] == path), None)
+        if v is not None:
+            var, sfx = path, f"_x{lvl.group(1)}"
     if v is None:
         return {"error": f"no variable {var}"}
     g, crs = v.get("grid") or {}, v.get("crs") or {}
@@ -131,7 +142,7 @@ def card_zarr(url, var, overlay=None):
            "findings": sorted(c.get("findings_summary") or {}),
            "card": _norm_card_var(c, var)}
     if tr.get("spatial:dimensions"):
-        out["dimensions"] = list(tr["spatial:dimensions"])
+        out["dimensions"] = [d if d.endswith(sfx) else d + sfx for d in tr["spatial:dimensions"]]
     if overlay is not None:
         out["overlay_applied"] = all(a.get("applied") for a in c["source"].get("assertions") or [])
     return out

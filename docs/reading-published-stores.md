@@ -68,6 +68,29 @@ again from the table with the target you want instead. Named containers
 need a recent icechunk (tested 2.3.1); readers that ignore container names
 cannot resolve `vcc://` refs.
 
+### Overview levels (multiscales groups)
+
+A store whose arrays have overview levels (COG products: GHRSST MUR, ESA
+CCI, Bedmap3, IBCSO) holds each level as the same array name in a child
+group `x<f>`, beside the full-resolution array, and the root carries a
+zarr-conventions `multiscales` layout (`py/render_icechunk.py --levels
+multiscales`, the default). A level has the base array's dimension names
+and no materialised x/y coordinates: its position is `spatial:transform`
+on the level array and group. GDAL 3.13 lists the levels as overviews of
+the base array (`ZARR:"<store>":/<name>`); in xarray, open the group and
+build the coordinates from the transform:
+
+```python
+import rasterix
+lvl = xr.open_zarr(session.store, group="x8", consolidated=False)
+lvl = rasterix.assign_index(lvl)  # x, y from spatial:transform
+```
+
+The root's time coordinate is not repeated in level groups; assign it from
+the root dataset when needed. Stores rendered before this change (and
+`--levels siblings`) hold levels as sibling arrays `<name>_x<f>` with their
+own `y_x<f>`, `x_x<f>` coordinates.
+
 ### Request counts
 
 `salt` is chunked `(Time=1, st_ocean=1, yt_ocean=300, xt_ocean=300)`:
