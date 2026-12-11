@@ -286,8 +286,13 @@ def icechunk_reader(repo):
             for c in cfg.virtual_chunk_containers.values()}
     repo = icechunk.Repository.open(storage, authorize_virtual_chunk_access=auth)
     g = zarr.open_group(repo.readonly_session("main").store, mode="r")
+    # overview levels rendered as multiscales groups (render_icechunk.py
+    # --levels multiscales) are listed name -> path, sst_x2 -> x2/sst
+    at = g.attrs.get("byterefs_levels") or {}
+    paths = at if isinstance(at, dict) else {}
 
     def read(name, start, count):
+        name = paths.get(name, name)
         # THREDDS resets connections when zarr opens many at once (12 for a
         # row of chunks), every time, so retry with less concurrency.
         sl = tuple(slice(s, s + c) for s, c in zip(start, count))
@@ -305,6 +310,7 @@ def icechunk_reader(repo):
                 print(f"  icechunk: {str(e).splitlines()[0][:70]}; concurrency -> {4 if n is None else n // 2}")
                 time.sleep(1)
     def attrs(name):
+        name = paths.get(name, name)
         # a float _FillValue is written as xarray reads it (base64 of the
         # little-endian float64; py/render_icechunk.py): decoded to compare
         at = dict(g[name].attrs)
@@ -318,7 +324,7 @@ def icechunk_reader(repo):
     # with no fill also has no attribute, and Zarr v3 makes its fill_value
     # 0; xarray masks a v3 array on the attribute only, so it has none.
     def fill(name):
-        fv = g[name].metadata.fill_value
+        fv = g[paths.get(name, name)].metadata.fill_value
         return fv if np.asarray(fv).dtype.kind == "f" and np.isnan(fv) else None
     read.fill = fill
     return read

@@ -26,8 +26,10 @@
   first and last values of its 1-D coordinate arrays and the CRS from the
   collection's cube:dimensions (EPSG:4326 for lon/lat names).
 
-  Level: the variable or its coarsest sibling overview `<name>_x<f>`
-  (py/plan_cog.py --overviews) that fits PIXEL_BUDGET cells, finest first.
+  Level: the variable or its coarsest overview that fits PIXEL_BUDGET cells,
+  finest first: a level of the root's multiscales layout (`x<f>/<name>`,
+  py/render_icechunk.py --levels multiscales), else a sibling `<name>_x<f>`
+  (py/plan_cog.py --overviews, --levels siblings).
 
   Display: rescale and nodata from the render; else valid_range; else the 2nd
   and 98th percentiles of the field. The fill value is always transparent.
@@ -230,9 +232,14 @@ async function crsDef(code) {
   return r.ok ? (await r.text()).trim() : null;
 }
 
-async function coordTransform(root, arr, dims) {
+async function coordTransform(root, arr, dims, group = "") {
   const [yn, xn] = dims.slice(-2);
-  const read = async (name) => (await zarr.get(await zarr.open(root.resolve(name), { kind: "array" }))).data;
+  // a level in a multiscales group keeps its irregular coordinates in the group
+  const open = async (name) => {
+    if (group) { try { return await zarr.open(root.resolve(`${group}/${name}`), { kind: "array" }); } catch { /* not in the group */ } }
+    return zarr.open(root.resolve(name), { kind: "array" });
+  };
+  const read = async (name) => (await zarr.get(await open(name))).data;
   const [y, x] = await Promise.all([read(yn), read(xn)]);
   const ny = y.length, nx = x.length;
   const dx = (x[nx - 1] - x[0]) / (nx - 1), dy = (y[ny - 1] - y[0]) / (ny - 1);
@@ -253,9 +260,23 @@ function stacCode(coll, dims) {
 }
 
 // ---- level choice ----------------------------------------------------------------
-async function openLevels(root, name) {
+async function openLevels(root, name, rootAttrs) {
   const base = await zarr.open(root.resolve(name), { kind: "array" });
   const levels = [{ name, arr: base, factor: 1 }];
+  // multiscales groups (py/render_icechunk.py --levels multiscales): the
+  // layout's first entry is the base array, the rest are groups x<f> with
+  // the array under its own name
+  const layout = rootAttrs?.multiscales?.layout;
+  if (Array.isArray(layout) && layout[0]?.asset === name) {
+    for (const e of layout.slice(1)) {
+      try {
+        const a = await zarr.open(root.resolve(`${e.asset}/${name}`), { kind: "array" });
+        const s = e.transform?.scale || [];
+        levels.push({ name: `${e.asset}/${name}`, arr: a, factor: Math.round(s[s.length - 1] || 1) });
+      } catch { /* layout entry without this array */ }
+    }
+    return levels;
+  }
   for (const f of [2, 4, 8, 16, 32, 64]) {
     try {
       const a = await zarr.open(root.resolve(`${name}_x${f}`), { kind: "array" });
@@ -393,7 +414,7 @@ async function showCollection(url) {
   const vars = Object.entries(coll["cube:variables"] || {}).filter(([, v]) => v.type === "data").map(([k]) => k);
   if (!vars.length) { note("The collection lists no data variable (cube:variables)."); return; }
   const name = params.get("variable") || vars[0];
-  const levels = await openLevels(root, name);
+  const levels = await openLevels(root, name, root.attrs);
   const fits = levels.filter((l) => cells(l.arr) <= PIXEL_BUDGET);
   if (!fits.length) {
     note(`${esc(name)} is ${levels[0].arr.shape.slice(-2).join(" x ")} cells with no overview within ${PIXEL_BUDGET / 1e6}M; not drawn.`);
@@ -412,7 +433,7 @@ async function showCollection(url) {
     const sx = base.shape.at(-1) / W, sy = base.shape.at(-2) / H;
     gt = [a * sx, b, c, d, e * sy, f]; code = code || bt["proj:code"]; how = `${name} attributes, scaled to the level`;
   }
-  if (!gt) { gt = await coordTransform(root, arr, dims); how = "coordinate arrays"; }
+  if (!gt) { gt = await coordTransform(root, arr, dims, lvl.name.includes("/") ? lvl.name.split("/")[0] : ""); how = "coordinate arrays"; }
   code = code || bt["proj:code"] || stacCode(coll, dims);
   const def = await crsDef(code);
   const flipY = gt[4] > 0, flipX = gt[0] < 0;
