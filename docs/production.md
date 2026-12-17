@@ -136,6 +136,10 @@ new object names and the previous build's objects stay (LEDGER,
    - `PATH` adds the directory of `source-coop`, which is outside cron's
      default `/usr/bin:/bin`.
    - `flock -n` skips a run while the previous one holds the lock.
+   - cron does not repeat a run missed while the VM is down. The run of
+     2026-12-07 did not start (Nectar outage, 2026-12-06 23:29 to
+     2026-12-11 05:40 UTC); the run of 2026-12-14 added both weeks. To
+     catch up sooner, run the command above by hand.
    - Results: one line per dataset in `work/standing.log`, the full output
      in `work/standing-cron.log`. The published check on Tuesdays reads
      each store the job published the day before.
@@ -157,5 +161,6 @@ new object names and the previous build's objects stay (LEDGER,
    job by hand. OISST is first: rebuilt and published through the job on
    2026-11-29, then on the schedule from 2026-11-30. G02202 daily south
    and north and ASI daily south follow (rebuilt and published
-   2026-11-29).
+   2026-11-29), then GHRSST MUR (2026-12-17). MUR's harvest reads all
+   8,958 COGs again on each rebuild (56 min on 2026-12-17).
 4. Service accounts once source.coop offers them, one per job.

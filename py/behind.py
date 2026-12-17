@@ -40,7 +40,10 @@ def public(path, rules):
     return path
 
 
-DATE = re.compile(r"(?<![0-9])((?:19|20)[0-9]{2})(0[1-9]|1[0-2])([0-3][0-9])?(?![0-9])")
+# YYYYMM or YYYYMMDD, and a time HHMMSS after a full date (GHRSST MUR names
+# start 20261209090000-JPL-...); the time is not part of the date read
+DATE = re.compile(r"(?<![0-9])((?:19|20)[0-9]{2})(0[1-9]|1[0-2])"
+                  r"(?:([0-3][0-9])(?:[0-2][0-9][0-5][0-9][0-5][0-9])?)?(?![0-9])")
 
 
 def newest_date(paths):
