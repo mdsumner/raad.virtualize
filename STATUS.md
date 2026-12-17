@@ -9,7 +9,7 @@ Last updated 2026-12-17.
 
 ## Pull requests in flight
 
-- `standing-review-2026-12`: the review of 2026-12-17 (Production
+- #163 (`standing-review-2026-12`): the review of 2026-12-17 (Production
   jobs): GHRSST MUR joins `hpc/vm/standing.tsv`, `py/behind.py` reads
   the dates of MUR file names, two LEDGER rows. MUR was published
   through the job on 2026-12-17, so the row can merge.
