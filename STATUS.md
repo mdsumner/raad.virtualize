@@ -5,11 +5,17 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-08.
+Last updated 2026-12-17.
 
 ## Pull requests in flight
 
-None.
+- #163 (`standing-review-2026-12`): the review of 2026-12-17 (Production
+  jobs): GHRSST MUR joins `hpc/vm/standing.tsv`, `py/behind.py` reads
+  the dates of MUR file names, two LEDGER rows. MUR was published
+  through the job on 2026-12-17, so the row can merge.
+- aad-filelist #15: `recheck_days` 60 for `amsr2_asi_s3125` (was 7).
+  Merged before 2026-12-21 02:00 UTC, that day's corpus run records the
+  37 rewritten ASI files before the standing job.
 
 Merged since the last update: #125 (assertion step), #128 (header-signed
 DeleteObject in `s3_sync.py`), #129 (`verify --plan-remap`), #130 (named
@@ -454,6 +460,56 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
   checked fields of the ASI build, all agreeing. A 512 window is about 4%
   of a field, placed differently for each checked row;
   `GRIST_VERIFY_WINDOW=0` reads whole fields again.
+
+- Review, 2026-12-17, from bowerbird-byterefs freshness (corpus run
+  2026-12-14) and the published check of 2026-12-15 (38 datasets: 36
+  pass, 2 partial, 0 fail; MEOP partial as before):
+  - The VM was down from 2026-12-06 23:29 to 2026-12-11 05:40 UTC
+    (Nectar outage), so the run of 2026-12-07 did not start. The run of
+    2026-12-14 rebuilt and published all four, each `verify` and
+    `verify-published` 0 DIFFERENT: OISST 1 new (to 2026-11-14), G02202
+    south and north 14 new each (to 2026-12-06), ASI south 14 new (to
+    2026-12-12). aad-filelist's `sync_file_db.R` (VM crontab, 06:15)
+    failed on 2026-12-11, before `/rdsi` was mounted, and has run daily
+    since.
+  - OISST ends 2026-11-14 because NOAA's bucket held no later final
+    file at the corpus run; the finals to 2026-11-28 arrived on
+    2026-12-15 (LEDGER, 2026-12-17). The run of 2026-12-21 adds them.
+  - ASI: Bremen rewrote the files of 2026-10-30 to 2026-12-05 on
+    2026-12-10 to 12-13. The store holds the new sizes; the corpus kept
+    the old ones, outside its 7-day recheck (LEDGER, 2026-12-17), so
+    freshness lists 37 changed sources. aad-filelist #15 widens the
+    recheck to 60 days. Until its sync runs, each check reports the 37
+    as changed and each build reads them from the server.
+  - GHRSST MUR had no job since its build of 2026-11-23: index to
+    2026-11-15, cogger's COGs to 2026-12-12 (freshness). It joins
+    `standing.tsv` (Michael's go, 2026-12-17), through the job by hand
+    in `~/Git/rv-standing` (`f7d1779`) with the row in a separate table:
+    - Check: 24 new (cogger final and quiet to 2026-12-09), nothing
+      gone or changed.
+    - Build (81 min of steps, 56 of them the harvest of 8,958 COGs in a
+      fresh directory): verify 117 SAME, 0 DIFFERENT; the kerchunk form
+      in GDAL is the known `imagecodecs_delta` limit. Against the
+      published store: the same 19 arrays and codecs, 24 more time
+      steps; `y` and the `y_x<f>` levels hold the doubles computed
+      from the COG geotransform (`plan_cog.py` writes 17 digits, LEDGER
+      2026-11-28; `y` starts at 89.990000000000009, was
+      89.989999999999995), and the `remap` table gains the `root`
+      column (#130), with the same rule.
+    - Publish: `verify-published` 81 SAME, 0 DIFFERENT; 299 old Icechunk
+      objects deleted; the ghrsst catalog republished; the collection
+      extent 2002-06-01 to 2026-12-09. A check right after: `current`,
+      8,958 listed and published.
+    - Each Monday run grows by about 90 minutes with MUR, as the job
+      harvests every COG again.
+  - `py/behind.py` read no date from MUR file names (the date runs into
+    the time, `20261209090000-JPL-...`), so the job logged "newest listed
+    None". It now takes a time after a full date (`tests/behind_dates.py`).
+    The decision did not depend on it.
+  - No job rebuilds the ESA CCI indexes or Bluelink. Both are current:
+    THREDDS ends at 2026-09 (monthly) and 2026-09-18 (5-day), as the
+    stores do; BRAN ends at 2026-07, as the stores do. The Setonix COG
+    job's runs of 2026-12-06 and 2026-12-13 were not checked from the VM.
 
 First run, 2026-11-28/29 on the VM, all 31 datasets, read anonymously: 29
 pass, 2 partial, 0 fail.
