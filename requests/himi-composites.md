@@ -1,7 +1,11 @@
 # Request: monthly composites for the 2025-26 HIMI voyages
 
-Status: built 2026-12-21, not yet delivered or published. Code:
-`examples/himi_composites.py`.
+Status: built 2026-12-21, uploaded 2026-12-22 to Acacia, public:
+`https://projects.pawsey.org.au/aad-derived/requests/himi-derived/`
+(`README.md`, `layers.tsv`, `data/`, `rendered/`, `maps/`, and
+`himi-voyages-2025-26.zip` with all of them; 127 files, 404.5 MiB, each
+equal to the local file by `rclone check`). The bucket serves no listing
+over HTTPS, so links name a file. Code: `examples/himi_composites.py`.
 
 ## Request
 
