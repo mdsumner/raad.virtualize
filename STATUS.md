@@ -5,7 +5,7 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-17.
+Last updated 2026-12-22.
 
 ## Pull requests in flight
 
@@ -190,6 +190,11 @@ Publishing:
 
 Products and sources:
 
+- HIMI voyage composites (2026-12-21): a data request met from the
+  published stores with `examples/himi_composites.py`
+  ([requests/himi-composites.md](requests/himi-composites.md)). It found
+  two gaps: no DUACS sea level store (the script reads the raad mirror),
+  and no published `bluelink-month-*` datasets.
 - ESA CCI `kd` (2026-12-02): `kd_490`, `kd_490_bias` and `kd_490_rmsd`
   as six datasets, monthly and 5-day, as for chlor_a
   (`docs/esacci-oc.md`, Products). A trial on the VM converted two 2025
