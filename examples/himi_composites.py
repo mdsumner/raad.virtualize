@@ -6,6 +6,8 @@ Request and method: requests/himi-composites.md.
 
     himi_composites.py fetch chl_5day --out DIR     cache the source fields
     himi_composites.py compose --out DIR            data GeoTIFFs, layers.tsv
+    himi_composites.py gebco --out DIR              GEBCO elevation: data,
+                                                    render, map, layers.tsv row
     himi_composites.py render --out DIR --land SHP  RGBA GeoTIFFs, PNG maps
     himi_composites.py check --out DIR              checks against upstream
 
@@ -34,6 +36,7 @@ STORE = "/vsicurl/https://data.source.coop/ausantarctic/ausantarctic-scratch"
 BRAN_MONTH = "/vsicurl/https://thredds.nci.org.au/thredds/fileServer/gb6/BRAN/BRAN2023/month"
 DUACS = ("/rdsi/PUBLIC/raad/data/data.marine.copernicus.eu/SEALEVEL_GLO_PHY_L4_MY_008_047/"
          "cmems_obs-sl_glo_phy-ssh_my_allsat-l4-duacs-0.125deg_P1D_202411")
+GEBCO = "/vsicurl/https://data.source.coop/ausantarctic/gebco/GEBCO_2026.tif"
 XMIN, XMAX, YMIN, YMAX = 55.0, 95.0, -72.5, -42.0
 D = dt.date
 
@@ -199,7 +202,7 @@ def write_tif(path, v, x, y, tags, nodata=np.nan, alpha=False):
     x0, y0 = (round(c * 2 * per) / (2 * per) for c in (x[0], y[0]))
     assert abs(x0 - x[0]) < 0.01 / per and abs(y0 - y[0]) < 0.01 / per
     gt = [x0 - 0.5 / per, 1 / per, 0, y0 + 0.5 / per, 0, -1 / per]
-    typ = gdal.GDT_Float32 if v.dtype == np.float32 else gdal.GDT_Byte
+    typ = {"float32": gdal.GDT_Float32, "int16": gdal.GDT_Int16}.get(v.dtype.name, gdal.GDT_Byte)
     mem = gdal.GetDriverByName("MEM").Create("", len(x), len(y), len(bands), typ)
     srs = osr.SpatialReference()
     srs.ImportFromEPSG(4326)
@@ -276,12 +279,40 @@ def compose(out):
             f.write("\t".join(map(str, r)) + "\n")
 
 
+def gebco(out):
+    """The GEBCO 2026 cells of the region, unchanged (Int16, 15 arc-seconds)."""
+    src = gdal.Open(GEBCO)
+    gt = src.GetGeoTransform()
+    x = gt[0] + gt[1] * (np.arange(src.RasterXSize) + 0.5)
+    y = gt[3] + gt[5] * (np.arange(src.RasterYSize) + 0.5)
+    (i, nx), (j, ny) = crop(x, XMIN, XMAX), crop(y, YMIN, YMAX)
+    v = src.ReadAsArray(i, j, nx, ny)
+    nodata = src.GetRasterBand(1).GetNoDataValue()
+    assert v.dtype == np.int16 and not (v == nodata).any()
+    title, how = "Elevation relative to sea level", "source cells, not resampled"
+    path = f"{out}/data/static/elevation_gebco_2026.tif"
+    write_tif(path, v, x[i:i + nx], y[j:j + ny],
+              {"variable": "elevation", "units": "m", "long_name": title,
+               "source": "GEBCO Compilation Group (2026) GEBCO 2026 Grid, "
+                         "doi:10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa",
+               "method": how, "comment": "Not for navigation"}, nodata=nodata)
+    row = [os.path.relpath(path, out), "elevation", "m", "", "", how, "GEBCO 2026 Grid", 1, "100.0"]
+    row += [f"{t:.4g}" for t in np.percentile(v, [0, 2, 50, 98, 100])]
+    with open(f"{out}/layers.tsv") as f:
+        head, *rows = f.read().splitlines()
+    rows = [t for t in rows if not t.startswith(row[0] + "\t")] + ["\t".join(map(str, row))]
+    with open(f"{out}/layers.tsv", "w") as f:
+        f.write("\n".join([head] + sorted(rows)) + "\n")
+    print(render_one((out, path, None)))
+
+
 # colour map, limits, log scale: one scale per variable over every period
 STYLE = {
     "chlor_a": ("YlGn", 0.05, 5, True), "ssh_adt": ("viridis", -1.6, 0.8, False),
     "ssh_sla": ("RdBu_r", -0.4, 0.4, False), "sst": ("inferno", -2, 16, False),
     "mld": ("PuBu", 10, 400, True), "sss": ("BuPu", 33, 35.5, False),
     "zeu_chl": ("YlGnBu", 20, 120, False), "zeu_kd490": ("YlGnBu", 20, 120, False),
+    "elevation": ("Blues_r below 0, copper above", -6000, 3500, False),
 }
 LAEA = "+proj=laea +lat_0=-58 +lon_0=75 +datum=WGS84 +units=m"
 
@@ -291,22 +322,30 @@ def render_one(job):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.colors import LogNorm, Normalize
+    from matplotlib.colors import LinearSegmentedColormap, LogNorm, Normalize, TwoSlopeNorm
     ds = gdal.Open(tif)
     tags = ds.GetMetadata()
     var = tags["variable"]
     period = os.path.basename(os.path.dirname(tif))
     cmap, lo, hi, log = STYLE[var]
-    cmap, norm = plt.get_cmap(cmap), (LogNorm if log else Normalize)(lo, hi, clip=True)
+    if var == "elevation":                             # the colours change at 0 m
+        cmap = LinearSegmentedColormap.from_list(cmap, np.vstack([
+            plt.get_cmap("Blues_r")(np.linspace(0, 0.9, 128)),
+            plt.get_cmap("copper")(np.linspace(0.25, 1, 128))]), N=256)
+        norm = TwoSlopeNorm(0, lo, hi)
+    else:
+        cmap, norm = plt.get_cmap(cmap), (LogNorm if log else Normalize)(lo, hi, clip=True)
     v = ds.ReadAsArray()
     gt = ds.GetGeoTransform()
     x = gt[0] + gt[1] * (np.arange(ds.RasterXSize) + 0.5)
     y = gt[3] + gt[5] * (np.arange(ds.RasterYSize) + 0.5)
     rgba = cmap(norm(np.ma.masked_invalid(v)), bytes=True)
     rgba[~np.isfinite(v)] = 0
-    write_tif(f"{out}/rendered/{period}/{var}_{period}_rgba.tif", np.moveaxis(rgba, -1, 0), x, y,
+    stem = os.path.basename(tif)[:-4]
+    write_tif(f"{out}/rendered/{period}/{stem}_rgba.tif", np.moveaxis(rgba, -1, 0), x, y,
               {**tags, "colour_map": cmap.name, "colour_min": lo, "colour_max": hi,
-               "colour_scale": "log10" if log else "linear"}, alpha=True)
+               "colour_scale": "log10" if log else "linear, 0 at the middle" if var == "elevation"
+               else "linear"}, alpha=True)
 
     # the map: the region in an equal-area projection
     ll, m = osr.SpatialReference(), osr.SpatialReference()
@@ -323,18 +362,20 @@ def render_one(job):
     edge = np.hstack([line(lons, YMAX), line(XMAX, lats[::-1]), line(lons[::-1], YMIN), line(XMIN, lats)])
     box = [edge[0].min(), edge[1].min(), edge[0].max(), edge[1].max()]
     warped = gdal.Warp("", ds, format="MEM", dstSRS=LAEA, outputBounds=box, xRes=4000, yRes=4000,
-                       resampleAlg="average" if gt[1] < 0.03 else "near", dstNodata=float("nan"))
+                       resampleAlg="average" if gt[1] < 0.03 else "near", dstNodata=float("nan"),
+                       outputType=gdal.GDT_Float32)
     w = warped.ReadAsArray()
-    land_ds = gdal.GetDriverByName("MEM").Create("", w.shape[1] * 2, w.shape[0] * 2, 1, gdal.GDT_Byte)
-    land_ds.SetGeoTransform([box[0], 2000, 0, box[3], 0, -2000])
-    land_ds.SetProjection(m.ExportToWkt())
-    # clipped before projecting: the Antarctica polygon runs to the pole and
-    # the antimeridian, and turns inside out in this projection
-    near = gdal.VectorTranslate("", land, format="MEM", layerName="land", clipSrc=[45, -80, 105, -35])
-    poly = gdal.VectorTranslate("", near, format="MEM", dstSRS=LAEA, layerName="land",
-                                segmentizeMaxDist=0.25)
-    gdal.RasterizeLayer(land_ds, [1], poly.GetLayer(0), burn_values=[1])
-    mask = np.ma.masked_equal(land_ds.ReadAsArray(), 0)
+    if land:
+        land_ds = gdal.GetDriverByName("MEM").Create("", w.shape[1] * 2, w.shape[0] * 2, 1, gdal.GDT_Byte)
+        land_ds.SetGeoTransform([box[0], 2000, 0, box[3], 0, -2000])
+        land_ds.SetProjection(m.ExportToWkt())
+        # clipped before projecting: the Antarctica polygon runs to the pole and
+        # the antimeridian, and turns inside out in this projection
+        near = gdal.VectorTranslate("", land, format="MEM", layerName="land", clipSrc=[45, -80, 105, -35])
+        poly = gdal.VectorTranslate("", near, format="MEM", dstSRS=LAEA, layerName="land",
+                                    segmentizeMaxDist=0.25)
+        gdal.RasterizeLayer(land_ds, [1], poly.GetLayer(0), burn_values=[1])
+        mask = np.ma.masked_equal(land_ds.ReadAsArray(), 0)
 
     ink, muted = "#0b0b0b", "#52514e"
     fig, ax = plt.subplots(figsize=(8, 9), dpi=150)
@@ -343,9 +384,10 @@ def render_one(job):
     ax.add_patch(clip)
     im = ax.imshow(np.ma.masked_invalid(w), extent=ext, cmap=cmap, norm=norm, zorder=1,
                    interpolation="nearest")
-    lm = ax.imshow(mask, extent=ext, cmap=matplotlib.colors.ListedColormap(["#8a8984"]), zorder=2)
     im.set_clip_path(clip)
-    lm.set_clip_path(clip)
+    if land:
+        lm = ax.imshow(mask, extent=ext, cmap=matplotlib.colors.ListedColormap(["#8a8984"]), zorder=2)
+        lm.set_clip_path(clip)
     for g in range(60, 95, 10):
         ax.plot(*line(g, lats), color=muted, lw=0.4, alpha=0.6, zorder=3)
         ax.annotate(f"{g}°E", line([g], [YMIN])[:, 0], (0, -4), textcoords="offset points",
@@ -373,12 +415,18 @@ def render_one(job):
         cb.set_ticks(ticks, labels=[f"{t:g}" for t in ticks])
         cb.minorticks_off()
     cb.outline.set_visible(False)
-    a, b = (D.fromisoformat(tags[k]) for k in ("period_start", "period_end"))
-    ax.set_title(f"{tags['long_name']}\n{a:%-d %b %Y} to {b:%-d %b %Y}", loc="left", fontsize=13, color=ink)
-    cb.ax.annotate(f"{tags['source']}; {tags['method']}.\nPale grey: no data. Dark grey: land (Natural Earth).",
+    if var == "elevation":
+        when, source = "GEBCO 2026 Grid", tags["source"].replace(", doi", "\ndoi")
+        note = "Colours change at 0 m. Not for navigation."
+    else:
+        a, b = (D.fromisoformat(tags[k]) for k in ("period_start", "period_end"))
+        when, source = f"{a:%-d %b %Y} to {b:%-d %b %Y}", f"{tags['source']}; {tags['method']}"
+        note = "Pale grey: no data. Dark grey: land (Natural Earth)."
+    ax.set_title(f"{tags['long_name']}\n{when}", loc="left", fontsize=13, color=ink)
+    cb.ax.annotate(f"{source}.\n{note}",
                    (0.5, 0), (0, -38), xycoords="axes fraction", textcoords="offset points",
                    ha="center", va="top", fontsize=7.5, color=muted)
-    png = f"{out}/maps/{period}/{var}_{period}.png"
+    png = f"{out}/maps/{period}/{stem}.png"
     os.makedirs(os.path.dirname(png), exist_ok=True)
     fig.savefig(png, facecolor="white", bbox_inches="tight")
     plt.close(fig)
@@ -386,7 +434,7 @@ def render_one(job):
 
 
 def render(out, land):
-    tifs = [t for t in sorted(glob.glob(f"{out}/data/*/*.tif")) if "_count_" not in t]
+    tifs = [t for t in sorted(glob.glob(f"{out}/data/*/*.tif")) if "_count_" not in t and "/static/" not in t]
     with ProcessPoolExecutor(8) as ex:
         print(len(list(ex.map(render_one, [(out, t, land) for t in tifs]))), "layers rendered")
 
@@ -430,7 +478,7 @@ def check(out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["fetch", "compose", "render", "check"])
+    ap.add_argument("step", choices=["fetch", "compose", "gebco", "render", "check"])
     ap.add_argument("source", nargs="*", help="fetch: " + " ".join(SOURCES))
     ap.add_argument("--out", required=True)
     ap.add_argument("--land", help="render: Natural Earth 10m land polygons")
@@ -440,6 +488,8 @@ if __name__ == "__main__":
             fetch(a.out, s)
     elif a.step == "compose":
         compose(a.out)
+    elif a.step == "gebco":
+        gebco(a.out)
     elif a.step == "render":
         render(a.out, a.land)
     else:

@@ -19,9 +19,11 @@ sea.
 ## Grid
 
 43,200 x 86,400 cells at 15 arc-seconds in EPSG:4326, Int16, nodata -32767,
-one array `elevation` (metres, ocean and land, with under-ice topography for
-Greenland and Antarctica), and one array per overview level,
-`elevation_x<factor>`.
+one array `elevation` (metres, ocean and land), and one array per overview
+level, `elevation_x<factor>`. In `GEBCO_2026.tif` the Antarctic values are the
+ice surface, not the bed: within 25 m of Bedmap3 `surface_topography` at six
+points in 60-90 E, 68-72.4 S. The 2024 and 2025 grids, and Greenland, are not
+checked.
 
 Layout:
 
