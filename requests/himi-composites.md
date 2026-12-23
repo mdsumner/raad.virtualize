@@ -1,9 +1,10 @@
 # Request: monthly composites for the 2025-26 HIMI voyages
 
-Status: built 2026-12-21, uploaded 2026-12-22 to Acacia, public:
+Status: built 2026-12-21, uploaded 2026-12-22 to Acacia, GEBCO
+elevation added 2026-12-23, public:
 `https://projects.pawsey.org.au/aad-derived/requests/himi-derived/`
 (`README.md`, `layers.tsv`, `data/`, `rendered/`, `maps/`, and
-`himi-voyages-2025-26.zip` with all of them; 127 files, 404.5 MiB, each
+`himi-voyages-2025-26.zip` with all of them; 130 files, 524.8 MiB, each
 equal to the local file by `rclone check`). The bucket serves no listing
 over HTTPS, so links name a file. Code: `examples/himi_composites.py`.
 
@@ -22,6 +23,10 @@ voyages (sampling 2025-10-10 to 2025-10-24 and 2025-12-27 to 2026-01-24), for
 | Sea surface temperature | `ghrsst-mur-cog-analysed_sst` | the same, daily |
 | Mixed layer depth, salinity | `bluelink-daily-mld`, `bluelink-daily-salt` | BRAN2023 `month/` files; daily for 2026-01, which has no monthly file |
 | Sea surface height | DUACS MY 1/8 degree daily, raad mirror | the same; the mirrored monthly product ends in 2024 |
+
+Elevation (added on request, no period) is the region's cells of
+`GEBCO_2026.tif` in `ausantarctic/gebco`, not resampled. Over Antarctica it
+is the ice surface: within 25 m of Bedmap3 `surface_topography` at six points.
 
 Two gaps: there is no DUACS store, and `bluelink-month-*` is not published.
 
@@ -43,6 +48,7 @@ for s in chl_5day chl_month kd_5day kd_month sst adt sla mld mld_month sss sss_m
   python3 examples/himi_composites.py fetch $s --out $O &
 done; wait
 python3 examples/himi_composites.py compose --out $O
+python3 examples/himi_composites.py gebco --out $O
 python3 examples/himi_composites.py check --out $O
 python3 examples/himi_composites.py render --out $O --land ne_10m_land.shp
 ```
@@ -53,4 +59,4 @@ python3 examples/himi_composites.py render --out $O --land ne_10m_land.shp
   maximum difference 0 m (`mld`) and 4e-6 psu (`sss`), same mask.
 - ESA CCI 3 October to 1 November composite against the October product: log10
   correlation 0.984 (`chlor_a`) and 0.976 (`kd_490`), median ratio 1.000.
-- Extent, CRS and orientation of all 84 GeoTIFFs.
+- Extent, CRS and orientation of all 86 GeoTIFFs.
