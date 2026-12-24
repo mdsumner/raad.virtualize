@@ -79,7 +79,7 @@ array <name>_x<f> with its own coordinate arrays, as before.
 Zarr v2 codec ids map to Zarr v3: imagecodecs_delta (array to array, TIFF
 PREDICTOR=2; needs imagecodecs, and so does every reader), then bytes (dtype
 byte order), then numcodecs.shuffle, then numcodecs.zlib / gzip, or zstd,
-the core Zarr v3 codec (GDAL 3.13 refuses numcodecs.zstd).
+the core Zarr v3 codec (GDAL 3.13.4 refuses numcodecs.zstd).
 Anything else stops.
 """
 import argparse

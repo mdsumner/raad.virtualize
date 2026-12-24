@@ -5,10 +5,16 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-23.
+Last updated 2026-12-24.
 
 ## Pull requests in flight
 
+- `ibcso-annual-2026`: the IBCSO 2026 annual release (COGs, assertion
+  documents, catalog row), the convention names `spatial` and `proj`, and
+  the core `zstd` codec in the Icechunk form. Built and verified against
+  the local COGs; not published. The publish (`hpc/vm/ibcso-publish.sh
+  2026`) waits for an explicit go. The assertion card for
+  `ibcso-annual-2026` fails until then.
 - #163 (`standing-review-2026-12`): the review of 2026-12-17 (Production
   jobs): GHRSST MUR joins `hpc/vm/standing.tsv`, `py/behind.py` reads
   the dates of MUR file names, two LEDGER rows. MUR was published
@@ -152,8 +158,23 @@ plain `xr.open_zarr(..., chunks=None)`.
 ## Decisions
 
 - IBCSO: the product move into AustralianAntarcticDivision/ibcso pins
-  `v0.1.0`; a licence for that repo; `ibcso/virtual/ibcso-v1/`: catalogue
-  or drop.
+  `v0.1.0`; a licence for that repo.
+- IBCSO v1 (`ibcso/v1/`, `ibcso/virtual/ibcso-v1/`) is kept, as a
+  raad-legacy archive of the files in the raad collection (Michael,
+  2026-12-24). Open: its build code (`py/ibcso_v1_cog.py`,
+  `py/ibcso_chart.py`, `py/ibcso_background.py`) is on the VM's local
+  `backup` branch only; a catalog row needs it on main.
+- IBCSO v2, annual 2024 and annual 2025: the published Icechunk forms
+  predate the multiscales groups (`f73c8e5`), the convention names and the
+  `zstd` codec. A republish brings them level with 2026.
+- `multiscales` allows one pyramid per group, so the Icechunk root names
+  `bed` only (first in name order); `ice_surface`, `rid` and `tid` levels
+  are in the same `x<f>` groups, and GDAL lists overviews for `bed` alone.
+  The mdim VRT declares overviews for all four. Open: one group per
+  variable, or as it is.
+- zarr-conventions `spatial` v1.0 is dated 2027-01-08 in its changelog and
+  not tagged. The stores write v0.1. After the tag: the new `schema_url`
+  and `spec_url` in `R/mdimrefs_pipeline.R` and `py/render_icechunk.py`.
 - BedMachine owner: `research` in `products/bedmachine/datasets.tsv` until
   it joins the production set.
 - Nesting option A to D (per-product repo map). The GHRSST index beside its
