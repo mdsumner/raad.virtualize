@@ -9,14 +9,17 @@ COG is compared with its GeoTIFF; any differing pixel is a failure.
                     also compared with the netCDF of each grid, stored south-up
   --release 2024    annual releases, IBCSO_<grid>.tif (2024 from the raad
   --release 2025    mirror, no longer distributed; 2025 from ibcso.org)
+  --release 2026    ibcso.org, ANNUAL2026_IBCSO_<grid>_EPSG9354.tif
 
 The annual bed and ice-surface GeoTIFFs state an origin of -4800018.55,
 4800018.55, 18.55 m off the v2 grid that their own RID and TID grids use. A
 regression of each release's difference from v2 on the v2 terrain gradient
 gives a shift of at most 0.005 cells against 0.037 for 18.55 m, so the values
-are on the v2 grid and only the geotransform is wrong. These COGs take the v2
-origin; pixels are unchanged and the correction is recorded in the COG tags
-and provenance.json.
+are on the v2 grid and only the geotransform is wrong. For 2026 the check is on
+steep cells: of the bed cells that an 18.55 m offset would change by 10 m or
+more, 47 % equal v2 exactly and 0.4 % are within 1 m of the offset value (ice
+surface: 46 % and 0.4 %). These COGs take the v2 origin; pixels are unchanged
+and the correction is recorded in the COG tags and provenance.json.
 
 Settings are those of py/bedmap3_cog.py (docs/bedmap-source-coop.md):
 ZSTD level 17, no predictor, 512 x 512 tiles, SPARSE_OK=FALSE. Overviews use
@@ -59,7 +62,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--raw", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--release", required=True, choices=["v2", "2024", "2025"])
+    p.add_argument("--release", required=True, choices=["v2", "2024", "2025", "2026"])
     a = p.parse_args()
     v2 = a.release == "v2"
     os.makedirs(a.out, exist_ok=True)
@@ -68,7 +71,7 @@ def main():
     files = {}
     for name, (grid, nc_array, resampling, long_name) in GRIDS.items():
         t0 = time.time()
-        stem = f"IBCSO_v2_{grid}" if v2 else f"IBCSO_{grid}"
+        stem = {"v2": f"IBCSO_v2_{grid}", "2026": f"ANNUAL2026_IBCSO_{grid}_EPSG9354"}.get(a.release, f"IBCSO_{grid}")
         src = os.path.join(a.raw, f"{stem}.tif")
         h = sha256(src)
         # annual GeoTIFFs come out of the fetched zips; their zip is checksummed
@@ -111,7 +114,8 @@ def main():
               f"{time.time() - t0:.0f} s", flush=True)
     doc = {"release": a.release, "source": {"doi": f"https://doi.org/{DOI}", "origin": {
                "v2": "PANGAEA", "2024": "raad mirror of ibcso.org/wp-content/uploads/_ANNUAL (2024-12-03); "
-               "no longer distributed by IBCSO", "2025": "ibcso.org/wp-content/uploads/_ANNUAL"}[a.release]},
+               "no longer distributed by IBCSO", "2025": "ibcso.org/wp-content/uploads/_ANNUAL",
+               "2026": "ibcso.org/wp-content/uploads/_ANNUAL"}[a.release]},
            "license": "CC-BY-4.0",
            "gdal": gdal.__version__, "cogs": files,
            "fetched": {k: {"bytes": int(v[0]), "sha256": v[1], "url": v[2]} for k, v in fetched.items()}}

@@ -124,6 +124,11 @@ jobs:
             config: config/ibcso.sh
             env: IBCSO_RELEASE=2025
             base: https://data.source.coop/ausantarctic/ibcso/virtual/ibcso-annual-2025
+          - dataset: ibcso-annual-2026
+            group: ibcso
+            config: config/ibcso.sh
+            env: IBCSO_RELEASE=2026
+            base: https://data.source.coop/ausantarctic/ibcso/virtual/ibcso-annual-2026
           - dataset: gebco-2024
             group: gebco
             config: config/gebco.sh

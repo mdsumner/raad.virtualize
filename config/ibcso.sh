@@ -3,7 +3,7 @@
 # COG, dimensions (y, x), with no time axis; each release is its own prefix
 # and dataset.
 #
-#   IBCSO_RELEASE  v2 (default, PANGAEA), 2024 or 2025 (annual releases; see
+#   IBCSO_RELEASE  v2 (default, PANGAEA), 2024, 2025 or 2026 (annual releases; see
 #                  py/ibcso_cog.py for the origin correction)
 #
 # The sources are COGs written by py/ibcso_cog.py in IBCSO_COG and published to
@@ -24,9 +24,12 @@ case $IBCSO_RELEASE in
   v2) IBCSO_PREFIX=v2; raw=ibcso-raw; released=2022-05-20T12:03:02Z ;;
   2024) IBCSO_PREFIX=annual-2024; raw=ibcso-2024-raw/unz; released=2024-08-08T08:18:00Z ;;
   2025) IBCSO_PREFIX=annual-2025; raw=ibcso-2025-raw; released=2025-09-19T08:56:06Z ;;
-  *) echo "IBCSO_RELEASE must be v2, 2024 or 2025" >&2; exit 1 ;;
+  2026) IBCSO_PREFIX=annual-2026; raw=ibcso-2026-raw; released=2026-12-18T10:50:12Z ;;
+  *) echo "IBCSO_RELEASE must be v2, 2024, 2025 or 2026" >&2; exit 1 ;;
 esac
 DATASET=ibcso-$IBCSO_PREFIX
+# assertions/<ASSERT_DATASET>/ (py/assertions.py), also for the local build
+ASSERT_DATASET=$DATASET
 # product group (products/ibcso/); the prefix of the group catalog
 PRODUCT_GROUP=ibcso
 IBCSO_RAW=${IBCSO_RAW:-$HERE/work/$raw}
@@ -49,7 +52,8 @@ ICECHUNK_TARGET=public
 VRT_TARGET=gdal
 WORKERS=${WORKERS:-4}
 # the grids are not temporal: the interval is the release date (v2: PANGAEA
-# record; 2024: file times in the release zips; 2025: server Last-Modified)
+# record; 2024: file times in the release zips; 2025 and 2026:
+# server Last-Modified; the 2026 page is dated 2026-10-31)
 export STAC_INTERVAL=${STAC_INTERVAL:-$released,$released}
 export STAC_LICENSE=${STAC_LICENSE:-CC-BY-4.0}
 case $IBCSO_RELEASE in

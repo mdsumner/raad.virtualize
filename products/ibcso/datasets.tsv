@@ -17,3 +17,4 @@ dataset	config	env	title	update_model	upstream_cadence	bytes_owner	bytes_at	owne
 ibcso-v2	config/ibcso.sh	IBCSO_RELEASE=v2	IBCSO Version 2	fixed	none (fixed release)	project	https://data.source.coop/ausantarctic/ibcso/v2/cog/	designated
 ibcso-annual-2024	config/ibcso.sh	IBCSO_RELEASE=2024	IBCSO 2024 annual release	fixed	annual release (a new dataset)	project	https://data.source.coop/ausantarctic/ibcso/annual-2024/cog/	designated
 ibcso-annual-2025	config/ibcso.sh	IBCSO_RELEASE=2025	IBCSO 2025 annual release	fixed	annual release (a new dataset)	project	https://data.source.coop/ausantarctic/ibcso/annual-2025/cog/	designated
+ibcso-annual-2026	config/ibcso.sh	IBCSO_RELEASE=2026	IBCSO 2026 annual release	fixed	annual release (a new dataset)	project	https://data.source.coop/ausantarctic/ibcso/annual-2026/cog/	designated
