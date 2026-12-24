@@ -78,7 +78,8 @@ array <name>_x<f> with its own coordinate arrays, as before.
 
 Zarr v2 codec ids map to Zarr v3: imagecodecs_delta (array to array, TIFF
 PREDICTOR=2; needs imagecodecs, and so does every reader), then bytes (dtype
-byte order), then numcodecs.shuffle, then numcodecs.zlib / gzip / zstd.
+byte order), then numcodecs.shuffle, then numcodecs.zlib / gzip, or zstd,
+the core Zarr v3 codec (GDAL 3.13.4 refuses numcodecs.zstd).
 Anything else stops.
 """
 import argparse
@@ -97,7 +98,7 @@ import numpy as np
 import pyarrow.parquet as pq
 import zarr
 from zarr.codecs import numcodecs as nc3
-from zarr.codecs import BytesCodec
+from zarr.codecs import BytesCodec, ZstdCodec
 
 # byterefs decision 0003: mdim-refs/0.2 is the same layout, read until byterefs/0.2
 FORMATS_READ = ("byterefs/0.1", "mdim-refs/0.2")
@@ -215,7 +216,7 @@ def v3_codecs(row):
         elif c["id"] == "gzip":
             out.append(nc3.GZip(level=int(c.get("level", 1))))
         elif c["id"] == "zstd":
-            out.append(nc3.Zstd(level=int(c.get("level", 1))))
+            out.append(ZstdCodec(level=int(c.get("level", 1)), checksum=False))
         else:
             sys.exit(f"{row['array']}: unsupported compressor {c}")
     return pre, BytesCodec(endian=endian) if dt.itemsize > 1 else BytesCodec(), out
@@ -246,7 +247,7 @@ def xr_fill(value, dtype):
 SPATIAL_CONV = {"uuid": "689b58e2-cf7b-45e0-9fff-9cfc0883d6b4",
                 "schema_url": "https://raw.githubusercontent.com/zarr-conventions/spatial/refs/tags/v0.1/schema.json",
                 "spec_url": "https://github.com/zarr-conventions/spatial/blob/v0.1/README.md",
-                "name": "spatial:", "description": "Spatial coordinate information"}
+                "name": "spatial", "description": "Spatial coordinate information"}
 MULTISCALES_CONV = {"uuid": "d35379db-88df-4056-af3a-620245f8e347",
                     "schema_url": "https://raw.githubusercontent.com/zarr-conventions/multiscales/refs/tags/v0.1/schema.json",
                     "spec_url": "https://github.com/zarr-conventions/multiscales/blob/v0.1/README.md",

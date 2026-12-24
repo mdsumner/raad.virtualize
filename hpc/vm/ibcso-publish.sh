@@ -5,7 +5,7 @@
 # the first failure. Login credentials cannot delete in these products: a
 # wrong upload is removed from the source.coop dashboard.
 #
-#   bash hpc/vm/ibcso-publish.sh v2 2024 2025
+#   bash hpc/vm/ibcso-publish.sh v2 2024 2025 2026
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$HERE"
@@ -15,7 +15,7 @@ export RV_MOUNTS= SOURCECOOP_REPO=ausantarctic/ibcso SOURCECOOP_PRODUCTION=1
 # the work/*-upload.sh scripts below run there, not on the host
 dr() { bash hpc/vm/docker-run.sh "$@"; }
 for rel in "$@"; do
-  case $rel in v2) prefix=v2 ;; 2024|2025) prefix=annual-$rel ;; *) echo "unknown release $rel"; exit 1 ;; esac
+  case $rel in v2) prefix=v2 ;; 2024|2025|2026) prefix=annual-$rel ;; *) echo "unknown release $rel"; exit 1 ;; esac
   cat > work/ibcso-upload.sh <<INNER
 set -euo pipefail
 export AWS_S3_ENDPOINT=data.source.coop AWS_HTTPS=YES AWS_VIRTUAL_HOSTING=FALSE AWS_REGION=us-west-2

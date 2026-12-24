@@ -415,7 +415,7 @@ freshness.
   COGs:
   - Bedmap3 (`ausantarctic/bedmap`);
   - BedMachine v4.1 (`ausantarctic/bedmachine`);
-  - IBCSO v2 and the 2024 and 2025 annual releases (`ausantarctic/ibcso`);
+  - IBCSO v2 and the 2024, 2025 and 2026 annual releases (`ausantarctic/ibcso`);
   - GEBCO 2024 to 2026 (`ausantarctic/gebco`).
 - A plan of nested groups (the MEOP per-tag store) is a store whose arrays
   and dimensions are named by path (`g/TEMP`), rendered as nested groups in
