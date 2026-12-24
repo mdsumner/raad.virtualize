@@ -54,8 +54,7 @@ CC BY 3.0. Elevation nodata is +inf, as stored in the GMT grids; `sid`
 nodata is -3.4028235e+38. The grids carry no CRS: EPSG:3031 is stated by the
 file names (PS71) and by the GeoTIFF of the ice surface in the same release.
 That GeoTIFF has the same nodata mask as the GMT grid and values within
-0.18 m of it; the COGs are written from the GMT grids. Version 1 is not in
-the STAC catalog.
+0.18 m of it; the COGs are written from the GMT grids.
 
 Layout:
 
