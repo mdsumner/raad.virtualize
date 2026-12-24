@@ -23,6 +23,13 @@ The annual release is a rolling product: each replaces the previous one at
 the same address. The annual prefixes here keep each release as it was
 published.
 
+## Showcase
+
+[The canyon that wasn't on the map](https://data.source.coop/ausantarctic/ibcso/showcase/canyon/index.html):
+how the sea floor near Casey station changed between the 2022 and 2026
+releases, which ships measured it, and how to look up a depth in every release
+without downloading a file.
+
 ## Grids
 
 Version 2 and the annual releases:
