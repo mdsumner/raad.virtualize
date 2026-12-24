@@ -38,7 +38,7 @@ stopifnot(identical(A$sic$attrs$`proj:code`, "EPSG:3412"),
 ## JSON as the Zarr forms write it: arrays stay arrays
 j <- jsonlite::fromJSON(as.character(jsonlite::toJSON(A$sic$attrs, auto_unbox = TRUE)), simplifyVector = FALSE)
 stopifnot(length(j$`spatial:transform`) == 6L, length(j$`spatial:shape`) == 2L,
-          identical(j$zarr_conventions[[1]]$name, "spatial:"))
+          identical(j$zarr_conventions[[1]]$name, "spatial"))
 
 f <- tempfile(fileext = ".vrt")
 mr_write_mdim_vrt(con, f)
