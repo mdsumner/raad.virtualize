@@ -495,7 +495,8 @@ def main():
         # xarray (FillValueCoder) reads a float one as base64 of the
         # little-endian float64 bytes, and stops on a plain number
         # ("Failed to decode fill_value: expected str or bytes").
-        if fill is not None and np.isfinite(fill):
+        # An infinite fill is kept (IBCSO v1 elevation, +inf): base64 carries it.
+        if fill is not None and not np.isnan(fill):
             attrs["_FillValue"] = xr_fill(fill, r["dtype"])
         if r["array"] in lpath:
             g = lpath[r["array"]].split("/")[0]
