@@ -4,7 +4,8 @@
 # and dataset.
 #
 #   IBCSO_RELEASE  v2 (default, PANGAEA), 2024, 2025 or 2026 (annual releases; see
-#                  py/ibcso_cog.py for the origin correction)
+#                  py/ibcso_cog.py for the origin correction), or v1 (2013,
+#                  EPSG:3031, Float32, CC BY 3.0; py/ibcso_v1_cog.py)
 #
 # The sources are COGs written by py/ibcso_cog.py in IBCSO_COG and published to
 # IBCSO_COG_URL. The harvest reads the local COGs; remap rules give every
@@ -25,7 +26,8 @@ case $IBCSO_RELEASE in
   2024) IBCSO_PREFIX=annual-2024; raw=ibcso-2024-raw/unz; released=2024-08-08T08:18:00Z ;;
   2025) IBCSO_PREFIX=annual-2025; raw=ibcso-2025-raw; released=2025-09-19T08:56:06Z ;;
   2026) IBCSO_PREFIX=annual-2026; raw=ibcso-2026-raw; released=2026-12-18T10:50:12Z ;;
-  *) echo "IBCSO_RELEASE must be v2, 2024, 2025 or 2026" >&2; exit 1 ;;
+  v1) IBCSO_PREFIX=v1; raw=ibcso-v1-raw/unz; released=2013-04-23T15:04:00Z ;;
+  *) echo "IBCSO_RELEASE must be v1, v2, 2024, 2025 or 2026" >&2; exit 1 ;;
 esac
 DATASET=ibcso-$IBCSO_PREFIX
 # assertions/<ASSERT_DATASET>/ (py/assertions.py), also for the local build
@@ -35,12 +37,19 @@ PRODUCT_GROUP=ibcso
 IBCSO_RAW=${IBCSO_RAW:-$HERE/work/$raw}
 IBCSO_COG=${IBCSO_COG:-$HERE/work/ibcso-$IBCSO_PREFIX-cog}
 IBCSO_COG_URL=${IBCSO_COG_URL:-https://data.source.coop/ausantarctic/ibcso/$IBCSO_PREFIX/cog}
-ARRAYS="bed ice_surface rid tid"
-prepare() { "$PYTHON" "$HERE/py/ibcso_cog.py" --release "$IBCSO_RELEASE" --raw "$IBCSO_RAW" --out "$IBCSO_COG"; }
+if [ "$IBCSO_RELEASE" = v1 ]; then
+  ARRAYS="bed ice_surface sid"
+  NEAREST="--resampling sid=NEAREST"
+  prepare() { "$PYTHON" "$HERE/py/ibcso_v1_cog.py" --raw "$IBCSO_RAW" --fetch "$IBCSO_RAW/../fetch.tsv" --out "$IBCSO_COG"; }
+else
+  ARRAYS="bed ice_surface rid tid"
+  NEAREST="--resampling rid=NEAREST --resampling tid=NEAREST"
+  prepare() { "$PYTHON" "$HERE/py/ibcso_cog.py" --release "$IBCSO_RELEASE" --raw "$IBCSO_RAW" --out "$IBCSO_COG"; }
+fi
 sources() { for a in $ARRAYS; do echo "$IBCSO_COG/$a.tif"; done; }
 make_plan() {
   "$PYTHON" "$HERE/py/plan_static.py" --sources "$WORK/sources.txt" \
-    $([ "${IBCSO_OVERVIEWS:-1}" = 1 ] && echo --overviews --resampling AVERAGE --resampling rid=NEAREST --resampling tid=NEAREST) "$WORK/plan.vrt"
+    $([ "${IBCSO_OVERVIEWS:-1}" = 1 ] && echo --overviews --resampling AVERAGE $NEAREST) "$WORK/plan.vrt"
 }
 # target|prefix|replacement, applied at publish only (sources stay verbatim)
 REMAPS=("public|$IBCSO_COG|$IBCSO_COG_URL" "gdal|$IBCSO_COG|/vsicurl/$IBCSO_COG_URL")
@@ -52,11 +61,13 @@ ICECHUNK_TARGET=public
 VRT_TARGET=gdal
 WORKERS=${WORKERS:-4}
 # the grids are not temporal: the interval is the release date (v2: PANGAEA
-# record; 2024: file times in the release zips; 2025 and 2026:
+# record; v1 and 2024: file times in the release zips; 2025 and 2026:
 # server Last-Modified; the 2026 page is dated 2026-10-31)
 export STAC_INTERVAL=${STAC_INTERVAL:-$released,$released}
-export STAC_LICENSE=${STAC_LICENSE:-CC-BY-4.0}
+if [ "$IBCSO_RELEASE" = v1 ]; then export STAC_LICENSE=${STAC_LICENSE:-CC-BY-3.0}
+else export STAC_LICENSE=${STAC_LICENSE:-CC-BY-4.0}; fi
 case $IBCSO_RELEASE in
+  v1) title="International Bathymetric Chart of the Southern Ocean Version 1.0" ;;
   v2) title="International Bathymetric Chart of the Southern Ocean Version 2" ;;
   *) title="International Bathymetric Chart of the Southern Ocean, $IBCSO_RELEASE annual release" ;;
 esac

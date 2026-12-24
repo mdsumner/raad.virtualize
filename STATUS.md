@@ -156,9 +156,12 @@ plain `xr.open_zarr(..., chunks=None)`.
   `v0.1.0`; a licence for that repo.
 - IBCSO v1 (`ibcso/v1/`, `ibcso/virtual/ibcso-v1/`) is kept, as a
   raad-legacy archive of the files in the raad collection (Michael,
-  2026-12-24). Open: its build code (`py/ibcso_v1_cog.py`,
-  `py/ibcso_chart.py`, `py/ibcso_background.py`) is on the VM's local
-  `backup` branch only; a catalog row needs it on main.
+  2026-12-24). Its build code is on main (`IBCSO_RELEASE=v1`,
+  `py/ibcso_v1_cog.py`, `py/ibcso_chart.py`, `py/ibcso_background.py`).
+  The published v1 index is of 2026-11-03: no assertions, no overview
+  levels, and an Icechunk form that lacks the `_FillValue` of `bed` and
+  `ice_surface` (+inf). Open: v1 assertion documents, a catalog row, a
+  republish.
 - `multiscales` allows one pyramid per group, so the Icechunk root names
   `bed` only (first in name order); `ice_surface`, `rid` and `tid` levels
   are in the same `x<f>` groups, and GDAL lists overviews for `bed` alone.
