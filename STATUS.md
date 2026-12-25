@@ -9,6 +9,12 @@ Last updated 2026-12-25.
 
 ## Pull requests in flight
 
+- `imos-nrt-ctd` (branch, no pull request yet): dataset `sattag-ctd-nrt` in
+  `imos-tracking`, the near real time CTD profiles of campaigns ct189 and
+  ct190 (33 tags, 19,894 profiles). Built and verified locally 2026-12-25
+  (`SATTAG_LOCAL=1`); not published. Publish: `hpc/vm/imos-sattag-nrt-publish.sh`.
+  Open: the licence (the CSVs state none), a rebuild when the CSVs change,
+  and the dataset's retirement once MEOP releases the two campaigns.
 - #163 (`standing-review-2026-12`): the review of 2026-12-17 (Production
   jobs): GHRSST MUR joins `hpc/vm/standing.tsv`, `py/behind.py` reads
   the dates of MUR file names, two LEDGER rows. MUR was published

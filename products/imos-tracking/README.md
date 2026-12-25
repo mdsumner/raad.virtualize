@@ -3,11 +3,11 @@
 Byte-reference indexes of IMOS Animal Tracking Facility (AATAMS) data, read
 in place from the IMOS public bucket (`s3://imos-data/IMOS/AATAMS/`,
 ap-southeast-2; mirrored on NCI in `/g/data/sh74/IMOS_AODN/`). No data is
-copied. `catalog.json` lists one STAC collection per dataset, each in its own
+copied, except for `sattag-ctd-nrt`, whose sources are CSV. `catalog.json` lists one STAC collection per dataset, each in its own
 directory with the forms common to every group (`mdim.vrt`, `kerchunk/`,
 `icechunk/`, `flat/`, `stac/`).
 
-The sources are the MEOP-QC'd CTD profiles of satellite-relay tags (SMRU
+The sources of `meop-ctd-2024` and `meop-ctd-tags` are the MEOP-QC'd CTD profiles of satellite-relay tags (SMRU
 SRDL) on southern elephant seals, Weddell seals, fur seals and turtles: one
 classic netCDF file (Argo profile format) per tag under
 `satellite_tagging/MEOP_QC_CTD/`, in two releases:
@@ -39,6 +39,29 @@ the file header (`py/cdf.py`, harvest engine `cdf`).
   2024 files CC-BY-4.0. The VRT leaves out 2D char variables, which GDAL's
   netCDF driver reads as strings.
 
+- `sattag-ctd-nrt`: near real time profiles of two campaigns that are not in
+  the MEOP releases, `ct189` (18 tags, 9,198 profiles) and `ct190` (15 tags,
+  10,696 profiles): southern elephant seals tagged at Iles Kerguelen, from
+  2025-12-31 to 2026-10-30. One group per tag (`ct189-576-25`), one chunk a
+  variable, as `meop-ctd-tags`. **No quality control:** the flags of the
+  source are all 0, and values such as 25 degC are kept.
+  - IMOS publishes these as one CSV per campaign
+    (`satellite_tagging/ATF_Location_QC_NRT/<campaign>/`), with the levels of
+    a profile as text in one field, so there are no byte ranges to
+    reference. `py/sattag_nrt_nc.py` writes the values to one classic netCDF
+    file per tag in `sattag-ctd-nrt/nc/`, and the store references those.
+  - `PRES`, `TEMP`, `PSAL` and `FLUO` are `(N_PROF, N_LEVELS)` with at most
+    16 levels a profile, fill 99999. There are no `_ADJUSTED` arrays.
+  - Four tags of `ct190` (`F988`, `F995`, `F996`, `F999`) report
+    fluorescence as profiles of its own, with other pressures: `TEMP` and
+    `PSAL` are fill in those rows, and `FLUO` in the others. `FLUO` is as
+    the tag reports it.
+  - `LATITUDE` and `LONGITUDE` are the state-space model positions, or the
+    reported ones for 27 profiles without a model position
+    (`LATITUDE_REPORTED`, `LONGITUDE_REPORTED`).
+  - IMOS rewrites the CSVs while the tags transmit: `sources.meta.tsv` holds
+    the ETag of each CSV at the build. The CSVs state no licence.
+
 The STAC items are the tags, with a box and time range from their profiles.
 Positions north of the equator are left out of the boxes: every species here
 is southern, and 19,484 profiles of five campaigns (Weddell seals ct150 and
@@ -64,6 +87,7 @@ repo = icechunk.Repository.open(st, authorize_virtual_chunk_access={
     "https://imos-data.s3.ap-southeast-2.amazonaws.com/": icechunk.credentials.HttpAccess})
 ds = xr.open_zarr(repo.readonly_session("main").store, consolidated=False)
 # one tag of meop-ctd-tags: open_zarr(..., group="ct36-B-09")
+# sattag-ctd-nrt: authorize "https://data.source.coop/" and give group="ct189-576-25"
 ```
 
 ```sh
