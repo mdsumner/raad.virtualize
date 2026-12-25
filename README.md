@@ -150,6 +150,8 @@ SEAICE_FIRST=20241225 SEAICE_LAST=20250105 bash run.sh config/seaice-g02202.sh  
 SEAICE_FIRST=20120801 SEAICE_LAST=20120814 bash run.sh config/seaice-asi-amsr2.sh   # Bremen ASI AMSR2 3.125 km south
 bash run.sh config/imos-meop.sh                  # IMOS seal CTD profiles, 2024 release as one cube, about 4 min
 MEOP_CANON=tags bash run.sh config/imos-meop.sh  # every tag of both releases as a group of its own
+bash run.sh config/imos-sattag-nrt.sh prepare    # IMOS near real time CTD CSVs to netCDF, about 5 s
+SATTAG_LOCAL=1 bash run.sh config/imos-sattag-nrt.sh   # and the store of them, one group per tag, about 1 min
 ```
 
 Every leading `*.sh` argument is sourced in order (a dataset, then
@@ -169,6 +171,7 @@ Harvest is restartable: a source whose fragments exist is skipped.
 | `SEAICE_HEM`, `SEAICE_FREQ`, `SEAICE_FIRST`, `SEAICE_LAST`, `SEAICE_ARRAYS`, `SEAICE_MIRROR` | G02202 v6 selection (`config/seaice-g02202.sh`); the source list is source `cdr_sic_G02202_V6` of the aad-filelist listing corpus, read by `py/corpus.py` (`SEAICE_LISTING` for another listing, `CORPUS_BASE` for another corpus) |
 | `SEAICE_HEM`, `SEAICE_FIRST`, `SEAICE_LAST`, `SEAICE_ARRAYS`, `SEAICE_MIRROR`, `SEAICE_OFFLINE`, `SEAICE_SRS` | Bremen ASI AMSR2 3.125 km selection (`config/seaice-asi-amsr2.sh`); sources listed from the Bremen server by `py/bremen_sources.py` (mirror files used only when their size matches), plan by `py/plan_lift.py` (2D files stacked on a new time axis) |
 | `MEOP_CANON`, `MEOP_MATCH`, `MEOP_INLINE`, `MEOP_LAT_MAX` | IMOS MEOP CTD selection (`config/imos-meop.sh`): `cube` (the 2024 release, py/plan_concat.py) or `tags` (one group per file, py/plan_groups.py), a regex on the S3 key, the per-profile variables inlined in the cube, the latitude at and north of which positions are left out of the STAC extents; the source list is an anonymous listing of imos-data, read by `py/s3_sources.py` |
+| `SATTAG_CAMPAIGNS`, `SATTAG_RAW`, `SATTAG_NC`, `SATTAG_NC_URL`, `SATTAG_LOCAL` | IMOS near real time CTD selection (`config/imos-sattag-nrt.sh`): the campaigns, the CSVs, the netCDF files written from them by `py/sattag_nrt_nc.py` and their public URL, and `1` to reference the local files |
 | `KERCHUNK_RECORD_SIZE` | refs per kerchunk Parquet file (default 100000); a store of many one-chunk arrays takes 1 |
 | `STAC_EXTENTS` | per-source bbox and time range (TSV from the planners' `--extents`), for sources that are not grids |
 | `STAC_THUMB_SOURCE`, `STAC_THUMB_TRANSPOSE` | the thumbnail's source (regex on its path; default the last placement) and `1` to draw the last dimension down |
@@ -409,6 +412,7 @@ freshness.
   - GHRSST MUR `analysed_sst`;
   - Bluelink BRAN daily, nine variables;
   - IMOS MEOP CTD profiles, the 2024 cube and one group per tag;
+  - IMOS near real time CTD profiles, campaigns ct189 and ct190;
   - ESA CCI ocean colour v6.0, six datasets;
   - ACCESS-ESM1.6 historical ocean temperature.
 - **Product repositories on source.coop**, the virtual forms beside the

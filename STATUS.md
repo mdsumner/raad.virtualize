@@ -9,6 +9,13 @@ Last updated 2026-12-25.
 
 ## Pull requests in flight
 
+- `imos-nrt-ctd`: dataset `sattag-ctd-nrt` in `imos-tracking`, the near real
+  time CTD profiles of campaigns ct189 and ct190 (33 tags, 19,894 profiles).
+  Published 2026-12-25 from build `4926466`: `verify` and `verify-published`
+  936 SAME, 0 DIFFERENT each, so the catalog row can merge. `verify` runs on
+  the host (`hpc/vm/imos-sattag-nrt-publish.sh`). Open: the licence (the
+  CSVs state none), a rebuild when the CSVs change (`stale`), and the
+  dataset's retirement once MEOP releases the two campaigns.
 - #163 (`standing-review-2026-12`): the review of 2026-12-17 (Production
   jobs): GHRSST MUR joins `hpc/vm/standing.tsv`, `py/behind.py` reads
   the dates of MUR file names, two LEDGER rows. MUR was published
@@ -80,6 +87,7 @@ needs no step.
 | oceancolour | esacci-oc-v6.0-{monthly, 5day}-{chlor_a, chlor_a_log10_bias, chlor_a_log10_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | Republished 2026-11-28 from main `7ab63b8` (A, O, V), built on the VM from the public COGs (`ESACCI_COG_ROOT=public`, plain clone), every step with `config/source-coop.sh`: `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each, six assertions applied to each (the base array and five overview levels). The sources are public HTTPS paths in place of Setonix scratch paths, and the coordinates are exact (LEDGER, 2026-11-28). `chlor_a_log10_bias` and `chlor_a_log10_rmsd` have a render; `chlor_a` has a log10 stretch, which a render cannot state. Old Icechunk objects deleted (115 monthly `chlor_a`, 80 each for the other monthly, 65 each 5-day); each store equals its build with nothing extra. The group catalog republished (`catalog.sh products/oceancolour config/source-coop.sh check publish`). The published `mdim.vrt` and Icechunk forms read anonymously as EPSG:4326 with the asserted transform |
 | oceancolour | esacci-oc-v6.0-{monthly, 5day}-{kd_490, kd_490_bias, kd_490_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | First published 2026-12-03, built on the VM from the public COGs (plain clone at `72fd574` with the documents): `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each. `kd_490` has a log10 stretch and no render; `kd_490_bias` and `kd_490_rmsd` have a render |
 | imos-tracking | meop-ctd-2024, meop-ctd-tags | n/a (profiles) | n/a | n/a (not a grid) | Nothing to republish |
+| imos-tracking | sattag-ctd-nrt | n/a (profiles) | n/a | n/a (not a grid) | First published 2026-12-25 from build `4926466` |
 | access-esm | access-esm1-6.historical.ocean-3d-temp-1mon-mean | n/a (tripolar ocean grid) | n/a | not drawable as an affine grid | Nothing to republish |
 
 The four republished stores held the previous build's Icechunk objects
