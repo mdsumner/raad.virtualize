@@ -1,0 +1,51 @@
+{
+ "assertion_version": "0",
+ "kind": "grid",
+ "subject": {
+  "dataset": "ibcso-v1",
+  "variable": "sid"
+ },
+ "asserts": {
+  "spatial:transform": [
+   500.0,
+   0.0,
+   -3333500.0,
+   0.0,
+   -500.0,
+   3333500.0
+  ],
+  "spatial:shape": [
+   13341,
+   13335
+  ],
+  "spatial:dimensions": [
+   "y",
+   "x"
+  ],
+  "spatial:transform_type": "affine",
+  "spatial:registration": "pixel",
+  "proj:code": "EPSG:3031"
+ },
+ "crs_axes": [
+  "x",
+  "y"
+ ],
+ "evidence": {
+  "method": "transform restated from the regular 1-D coordinates; CRS restated from the source",
+  "axes": {
+   "x": "x",
+   "y": "y"
+  },
+  "crs_from": "the source COGs (ausantarctic/ibcso/v1/cog/<array>.tif) declare EPSG:3031 (WGS 84 / Antarctic Polar Stereographic), origin -3333500, 3333500, cell 500 m, 13335 x 13341, AREA_OR_POINT=Area (gdalinfo on each COG, 2026-12-24). The release's GMT grids state no CRS: py/ibcso_v1_cog.py takes EPSG:3031 from the file names (PS71) and the GeoTIFF of the ice surface in the same release (IBCSO Version 1.0, doi:10.1594/PANGAEA.805734)",
+  "plan": "https://data.source.coop/ausantarctic/ibcso/virtual/ibcso-v1/plan.vrt (<SRS> EPSG:3031 for every array)",
+  "note": "the grid has odd dimensions, so the overview factors are size ratios near 2, 4, 8, 16 and 32, not whole numbers; overview levels (<array>_x<f>, byterefs decision 0006) have no documents of their own: py/assertions.py applies this assertion scaled to each level",
+  "dataset": "ibcso-v1",
+  "era": "all"
+ },
+ "by": {
+  "name": "raad.virtualize assertion step",
+  "kind": "known source CRS"
+ },
+ "made_at": "2026-12-24T23:55:25Z",
+ "status": "proposed"
+}
