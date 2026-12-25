@@ -412,6 +412,7 @@ freshness.
   - GHRSST MUR `analysed_sst`;
   - Bluelink BRAN daily, nine variables;
   - IMOS MEOP CTD profiles, the 2024 cube and one group per tag;
+  - IMOS near real time CTD profiles, campaigns ct189 and ct190;
   - ESA CCI ocean colour v6.0, six datasets;
   - ACCESS-ESM1.6 historical ocean temperature.
 - **Product repositories on source.coop**, the virtual forms beside the
