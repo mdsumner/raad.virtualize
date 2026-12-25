@@ -169,8 +169,8 @@ new object names and the previous build's objects stay (LEDGER,
    and north and ASI daily south follow (rebuilt and published
    2026-11-29), then GHRSST MUR (2026-12-17). MUR's harvest reads all
    8,958 COGs again on each rebuild (56 min on 2026-12-17). The twelve ESA
-   CCI datasets are built from the public COGs on Acacia
-   (`ESACCI_COG_ROOT=public`), which the Setonix job adds on Sundays 00:47
-   AWST (Saturday 16:47 UTC), so an upstream file is in its index by the
-   Monday run after it.
+   CCI datasets (rebuilt and published 2026-12-25) are built from the
+   public COGs on Acacia (`ESACCI_COG_ROOT=public`), which the Setonix job
+   adds on Sundays 00:47 AWST (Saturday 16:47 UTC), so an upstream file is
+   in its index by the Monday run after it.
 4. Service accounts once source.coop offers them, one per job.
