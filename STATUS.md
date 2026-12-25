@@ -161,10 +161,10 @@ plain `xr.open_zarr(..., chunks=None)`.
   `py/ibcso_v1_cog.py`, `py/ibcso_chart.py`, `py/ibcso_background.py`).
   Its index was republished 2026-12-25 (build `90e074e`): three assertion
   documents (EPSG:3031), overview levels, the +inf `_FillValue`, a catalog
-  row. `verify` and `verify-published`: 297 SAME, 0 DIFFERENT each. Open: 13
-  objects of the 2026-11-03 index are still in `virtual/ibcso-v1/` (10
-  Icechunk, 3 per-array STAC items), referenced by nothing; the owner
-  column says `research`, a choice to confirm.
+  row. `verify` and `verify-published`: 297 SAME, 0 DIFFERENT each. The 13
+  leftover objects of the 2026-11-03 index (10 Icechunk, 3 per-array STAC
+  items) were deleted 2026-12-25 (Michael); the prefix equals the build.
+  Open: the owner column says `research`, a choice to confirm.
 - `multiscales` allows one pyramid per group, so the Icechunk root names
   `bed` only (first in name order); `ice_surface`, `rid` and `tid` levels
   are in the same `x<f>` groups, and GDAL lists overviews for `bed` alone.
@@ -478,7 +478,20 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
   (2026-12-03, from the branch): 2 min 57 s, all four current, status 0.
   Installed 2026-12-03 with `scron` (`05-raad.virtualize`), scrontab job
   54118184; first run Sunday 2026-12-06.
-  The indexes on source.coop are rebuilt from the COGs by hand.
+  The runs since then have not been checked from the VM.
+- The twelve ESA CCI indexes join the VM standing job
+  (`hpc/vm/standing.tsv`, 2026-12-25), built from the public COGs, so no
+  Setonix step is needed. Through the job by hand at `8a88e2f`: `check`
+  gives `current` for all twelve; `build` verifies each with 117 SAME, 0
+  DIFFERENT (21 min, four at a time). Each built `store.sqlite` equals the
+  published one in every table but `meta` (build time and commit). Not yet
+  published through the job; a publish would bring the core `zstd` codec
+  and the convention names `spatial` and `proj` to the Icechunk forms.
+- `standing.sh` needs 30 minutes of credentials in place of 120, and waits
+  for a renewal when less is left (`tests/standing_credentials.sh`). The
+  VM login of 2026-12-23 (CLI 0.4.1) was made without `--duration`, so
+  credentials last one hour, and the old minimum would have refused every
+  publish. Open: `source-coop login --port 8400 --duration 12h`, optional.
 - The grist verify read whole fields of `mdim.vrt` from the upstream
   server (LEDGER, 2026-11-29): about 26 minutes for ASI in `verify` and
   again in `verify-published`. `config/seaice-asi-amsr2.sh` now sets
@@ -532,7 +545,8 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
     the time, `20261209090000-JPL-...`), so the job logged "newest listed
     None". It now takes a time after a full date (`tests/behind_dates.py`).
     The decision did not depend on it.
-  - No job rebuilds the ESA CCI indexes or Bluelink. Both are current:
+  - No job rebuilt the ESA CCI indexes or Bluelink then (ESA CCI:
+    2026-12-25, above). Both were current:
     THREDDS ends at 2026-09 (monthly) and 2026-09-18 (5-day), as the
     stores do; BRAN ends at 2026-07, as the stores do. The Setonix COG
     job's runs of 2026-12-06 and 2026-12-13 were not checked from the VM.

@@ -62,7 +62,11 @@ listing where the files are on a filesystem the job can read
     uses an AWS profile with `credential_process = source-coop creds`.
     `creds` renews the credentials from the refresh token, and each renewal
     restarts that token's lifetime (about 30 days), so a daily job keeps the
-    sign-in alive. Credentials renewed on 2026-11-27 lasted 12 hours.
+    sign-in alive.
+  - The CLI stores the `--duration` of the login and asks for it again at
+    each renewal. A login without it gives credentials of one hour (CLI
+    0.4.1, 2026-12-24). An upgrade from 0.3 to 0.4 needs a new login: repeat
+    `--duration 12h`.
   - These credentials write and delete. Deletes must be signed in their
     headers (`aws s3 rm`, boto3, `s3_sync.py --delete`); the proxy refuses
     a presigned DELETE.
@@ -119,7 +123,9 @@ new object names and the previous build's objects stay (LEDGER,
      stops there.
    - `build`: every default step with the publish config, in a fresh work
      directory of a plain clone; the verify step must pass.
-   - `publish`: CLI credentials with at least two hours left, `publish` and
+   - `publish`: CLI credentials with at least 30 minutes left
+     (`STANDING_MIN_MINUTES`; with less, the job waits for them to expire
+     and renews them, so one-hour credentials suffice), `publish` and
      `verify-published`, the delete pass on `icechunk/` (and
      `browser/icechunk/`), then the group catalog.
    - `run`: check, then build and publish when the check says `rebuild`.
@@ -143,8 +149,8 @@ new object names and the previous build's objects stay (LEDGER,
    - Results: one line per dataset in `work/standing.log`, the full output
      in `work/standing-cron.log`. The published check on Tuesdays reads
      each store the job published the day before.
-   - A publish renews the CLI credentials (they last 12 hours, so a weekly
-     publish finds them expired), and each renewal restarts the refresh
+   - A publish renews the CLI credentials (they last 12 hours at
+     most, so a weekly publish finds them expired), and each renewal restarts the refresh
      token's lifetime of about 30 days. A run that finds every dataset
      current does not renew them.
 
@@ -162,5 +168,9 @@ new object names and the previous build's objects stay (LEDGER,
    2026-11-29, then on the schedule from 2026-11-30. G02202 daily south
    and north and ASI daily south follow (rebuilt and published
    2026-11-29), then GHRSST MUR (2026-12-17). MUR's harvest reads all
-   8,958 COGs again on each rebuild (56 min on 2026-12-17).
+   8,958 COGs again on each rebuild (56 min on 2026-12-17). The twelve ESA
+   CCI datasets are built from the public COGs on Acacia
+   (`ESACCI_COG_ROOT=public`), which the Setonix job adds on Sundays 00:47
+   AWST (Saturday 16:47 UTC), so an upstream file is in its index by the
+   Monday run after it.
 4. Service accounts once source.coop offers them, one per job.
