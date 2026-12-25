@@ -5,7 +5,7 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-24.
+Last updated 2026-12-25.
 
 ## Pull requests in flight
 
@@ -75,6 +75,7 @@ needs no step.
 | bedmap | bedmap3 | done (EPSG:3031, 7 arrays) | done | direct | Republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. The 83 old Icechunk objects were deleted 2026-11-28 (CLI credentials); the store equals its build, and `verify-published` passes again |
 | bedmachine | bedmachine-v4.1 | done (EPSG:3031, 10 arrays) | done | direct | Republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. The local COGs were fetched from the product (LEDGER, 2026-11-28). The 87 old Icechunk objects were deleted 2026-11-28 (CLI credentials); the store equals its build, and `verify-published` passes again |
 | ibcso | ibcso-v2, ibcso-annual-2024, ibcso-annual-2025, ibcso-annual-2026 | done (EPSG:9354, 4 arrays each) | done | direct | Annual 2026 published and the other three republished 2026-12-24 (#166, build `48935f7` for the three, `afeda07` for 2026): multiscales groups, convention names, `zstd` codec. `verify` and `verify-published`: 468 SAME, 0 DIFFERENT for each. The 59 old Icechunk objects in each of the three were deleted (Michael, 2026-12-24); no Icechunk object is left outside the build, and `verify-published` passes again. Before that: republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. Deleted 2026-11-28 (CLI credentials): 70 old Icechunk objects and 4 per-array STAC items (`stac/items/{bed,ice_surface,rid,tid}.json`) in each, and the two `v2/cog/` `.aux.xml` sidecars, after a check that every leftover predated the step 5 publish. Without the sidecars, `bed.tif` and `ice_surface.tif` report the band description `elevation`, as the annual COGs do (LEDGER, 2026-11-28). Each store equals its build, and `verify-published` passes again |
+| ibcso | ibcso-v1 | done (EPSG:3031, 3 arrays) | done | direct | Republished 2026-12-25 from build `90e074e`: `verify` and `verify-published` 297 SAME, 0 DIFFERENT each. The COGs are unchanged (equal to the local ones by ETag) |
 | gebco | gebco-2024, gebco-2025, gebco-2026 | done (EPSG:4326, `elevation`) | done | direct | Republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. The 48, 43 and 43 old Icechunk objects were deleted 2026-11-28 (CLI credentials); each store equals its build, and `verify-published` passes again. The COGs at the product root are not touched Collections republished 2026-11-29 (`stac`, then `publish-stac`, main `ba09768`): the step 5 build ran without the product's publish config, so the collections had relative hrefs and no `self` or viewer link. Now absolute, with the viewer link and `nodata` -32767 (datacube v2.3.0); the stores are unchanged |
 | oceancolour | esacci-oc-v6.0-{monthly, 5day}-{chlor_a, chlor_a_log10_bias, chlor_a_log10_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | Republished 2026-11-28 from main `7ab63b8` (A, O, V), built on the VM from the public COGs (`ESACCI_COG_ROOT=public`, plain clone), every step with `config/source-coop.sh`: `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each, six assertions applied to each (the base array and five overview levels). The sources are public HTTPS paths in place of Setonix scratch paths, and the coordinates are exact (LEDGER, 2026-11-28). `chlor_a_log10_bias` and `chlor_a_log10_rmsd` have a render; `chlor_a` has a log10 stretch, which a render cannot state. Old Icechunk objects deleted (115 monthly `chlor_a`, 80 each for the other monthly, 65 each 5-day); each store equals its build with nothing extra. The group catalog republished (`catalog.sh products/oceancolour config/source-coop.sh check publish`). The published `mdim.vrt` and Icechunk forms read anonymously as EPSG:4326 with the asserted transform |
 | oceancolour | esacci-oc-v6.0-{monthly, 5day}-{kd_490, kd_490_bias, kd_490_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | First published 2026-12-03, built on the VM from the public COGs (plain clone at `72fd574` with the documents): `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each. `kd_490` has a log10 stretch and no render; `kd_490_bias` and `kd_490_rmsd` have a render |
@@ -158,10 +159,12 @@ plain `xr.open_zarr(..., chunks=None)`.
   raad-legacy archive of the files in the raad collection (Michael,
   2026-12-24). Its build code is on main (`IBCSO_RELEASE=v1`,
   `py/ibcso_v1_cog.py`, `py/ibcso_chart.py`, `py/ibcso_background.py`).
-  The published v1 index is of 2026-11-03: no assertions, no overview
-  levels, and an Icechunk form that lacks the `_FillValue` of `bed` and
-  `ice_surface` (+inf). Open: v1 assertion documents, a catalog row, a
-  republish.
+  Its index was republished 2026-12-25 (build `90e074e`): three assertion
+  documents (EPSG:3031), overview levels, the +inf `_FillValue`, a catalog
+  row. `verify` and `verify-published`: 297 SAME, 0 DIFFERENT each. Open: 13
+  objects of the 2026-11-03 index are still in `virtual/ibcso-v1/` (10
+  Icechunk, 3 per-array STAC items), referenced by nothing; the owner
+  column says `research`, a choice to confirm.
 - `multiscales` allows one pyramid per group, so the Icechunk root names
   `bed` only (first in name order); `ice_surface`, `rid` and `tid` levels
   are in the same `x<f>` groups, and GDAL lists overviews for `bed` alone.
