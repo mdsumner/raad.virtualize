@@ -8,10 +8,12 @@
 #   build    every default run.sh step, with the publish config (so the
 #            collection gets its base URL), in a fresh work/standing-<dataset>/build;
 #            the verify step must pass
-#   publish  CLI credentials (source-coop creds), refused when they expire
-#            within STANDING_MIN_MINUTES (default 120): publish and
-#            verify-published, s3_sync.py --delete on icechunk/ (and
-#            browser/icechunk/), then the product group's catalog
+#   publish  CLI credentials (source-coop creds) with at least
+#            STANDING_MIN_MINUTES left (default 30; a publish takes up to
+#            about 10): with less left, waits for them to expire, as creds
+#            renews only then. Then publish and verify-published,
+#            s3_sync.py --delete on icechunk/ (and browser/icechunk/), and
+#            the product group's catalog
 #   run      check, then build and publish when the check says rebuild
 #
 #   bash hpc/vm/standing.sh check oisst-v2.1-daily
@@ -43,6 +45,13 @@ note() { echo "$(date -u +%FT%TZ) $*" | tee -a "$LOGF"; }
 dr() { local kv=(); while [[ ${1:-} == *=* ]]; do kv+=("$1"); shift; done
   env ${kv[@]+"${kv[@]}"} bash "$HERE/hpc/vm/docker-run.sh" "$@"; }
 
+MIN_LEFT=${STANDING_MIN_MINUTES:-30}
+# whole minutes left on the CLI credentials; empty when there are none
+creds_left() { source-coop creds --format credential-process 2>/dev/null | python3 -c '
+import datetime as dt, json, sys
+e = json.load(sys.stdin)["Expiration"]
+print(int((dt.datetime.fromisoformat(e.replace("Z", "+00:00")) - dt.datetime.now(dt.timezone.utc)).total_seconds() // 60))' 2>/dev/null || true; }
+
 check() {   # sets decision
   local C=$W/check
   dr -c "rm -rf '$C'"
@@ -71,14 +80,18 @@ build() {
 publish() {
   local B=$W/build left
   [ -f "$B/out/verify.json" ] || { note "$ds publish: no verified build"; return 1; }
-  left=$(source-coop creds --format credential-process 2>/dev/null | python3 -c '
-import datetime as dt, json, sys
-e = json.load(sys.stdin)["Expiration"]
-print(round((dt.datetime.fromisoformat(e.replace("Z", "+00:00")) - dt.datetime.now(dt.timezone.utc)).total_seconds() / 60))')
-  if [ "${left:-0}" -lt "${STANDING_MIN_MINUTES:-120}" ]; then
+  left=$(creds_left)
+  if [ "${left:-0}" -lt "$MIN_LEFT" ]; then
     # creds renews only once the credentials have expired (LEDGER, 2026-11-28)
-    note "$ds publish: credentials expire in ${left:-?} min; not published (rerun after they expire)"
-    return 1
+    if [ -n "$left" ] && [ "$left" -ge 0 ]; then
+      note "$ds publish: credentials expire in $left min; waiting to renew them"
+      sleep "$(((left + 1) * 60))"
+      left=$(creds_left)
+    fi
+    if [ "${left:-0}" -lt "$MIN_LEFT" ]; then
+      note "$ds publish: credentials have ${left:-?} min left after renewal, $MIN_LEFT needed; not published (source-coop login --duration 12h)"
+      return 1
+    fi
   fi
   eval "$(source-coop creds --format env)"
   if ! dr E2E_WORK="$B" run.sh "$config" config/source-coop.sh publish verify-published > "$B.publish.log" 2>&1 ||

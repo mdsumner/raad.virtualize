@@ -118,8 +118,10 @@ scron diff
 scron install
 ```
 
-The weekly job updates the COGs only; the indexes on source.coop are
-rebuilt from them by hand (Build from the public COGs).
+The weekly job updates the COGs only. The indexes on source.coop are rebuilt
+from them by the standing job on the VM (`hpc/vm/standing.sh`, Mondays 04:00
+UTC; [Production](production.md)), for each dataset whose COG listing differs
+from its published store.
 
 `ESACCI_PRODUCT` selects the THREDDS product folder and its three
 variables (`ESACCI_VARS` overrides them). The COGs of the three kd
