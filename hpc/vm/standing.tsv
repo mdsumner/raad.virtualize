@@ -10,3 +10,15 @@ g02202-v6-daily-south	seaice	config/seaice-g02202.sh	SEAICE_HEM=south,SEAICE_FRE
 g02202-v6-daily-north	seaice	config/seaice-g02202.sh	SEAICE_HEM=north,SEAICE_FREQ=daily,SEAICE_MIRROR=/rdsi/PUBLIC/raad/data
 asi-amsr2-v5.4-daily-south	seaice	config/seaice-asi-amsr2.sh	SEAICE_HEM=south,SEAICE_MIRROR=/rdsi/PUBLIC/raad/data
 ghrsst-mur-cog-analysed_sst	ghrsst	config/ghrsst-cog.sh	GHRSST_VAR=analysed_sst
+esacci-oc-v6.0-monthly-chlor_a	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=monthly,ESACCI_VAR=chlor_a
+esacci-oc-v6.0-monthly-chlor_a_log10_bias	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=monthly,ESACCI_VAR=chlor_a_log10_bias
+esacci-oc-v6.0-monthly-chlor_a_log10_rmsd	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=monthly,ESACCI_VAR=chlor_a_log10_rmsd
+esacci-oc-v6.0-5day-chlor_a	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=5day,ESACCI_VAR=chlor_a
+esacci-oc-v6.0-5day-chlor_a_log10_bias	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=5day,ESACCI_VAR=chlor_a_log10_bias
+esacci-oc-v6.0-5day-chlor_a_log10_rmsd	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=5day,ESACCI_VAR=chlor_a_log10_rmsd
+esacci-oc-v6.0-monthly-kd_490	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=monthly,ESACCI_VAR=kd_490
+esacci-oc-v6.0-monthly-kd_490_bias	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=monthly,ESACCI_VAR=kd_490_bias
+esacci-oc-v6.0-monthly-kd_490_rmsd	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=monthly,ESACCI_VAR=kd_490_rmsd
+esacci-oc-v6.0-5day-kd_490	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=5day,ESACCI_VAR=kd_490
+esacci-oc-v6.0-5day-kd_490_bias	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=5day,ESACCI_VAR=kd_490_bias
+esacci-oc-v6.0-5day-kd_490_rmsd	oceancolour	config/esacci-oc.sh	ESACCI_COG_ROOT=public,ESACCI_CADENCE=5day,ESACCI_VAR=kd_490_rmsd

@@ -84,8 +84,8 @@ needs no step.
 | ibcso | ibcso-v2, ibcso-annual-2024, ibcso-annual-2025, ibcso-annual-2026 | done (EPSG:9354, 4 arrays each) | done | direct | Annual 2026 published and the other three republished 2026-12-24 (#166, build `48935f7` for the three, `afeda07` for 2026): multiscales groups, convention names, `zstd` codec. `verify` and `verify-published`: 468 SAME, 0 DIFFERENT for each. The 59 old Icechunk objects in each of the three were deleted (Michael, 2026-12-24); no Icechunk object is left outside the build, and `verify-published` passes again. Before that: republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. Deleted 2026-11-28 (CLI credentials): 70 old Icechunk objects and 4 per-array STAC items (`stac/items/{bed,ice_surface,rid,tid}.json`) in each, and the two `v2/cog/` `.aux.xml` sidecars, after a check that every leftover predated the step 5 publish. Without the sidecars, `bed.tif` and `ice_surface.tif` report the band description `elevation`, as the annual COGs do (LEDGER, 2026-11-28). Each store equals its build, and `verify-published` passes again |
 | ibcso | ibcso-v1 | done (EPSG:3031, 3 arrays) | done | direct | Republished 2026-12-25 from build `90e074e`: `verify` and `verify-published` 297 SAME, 0 DIFFERENT each. The COGs are unchanged (equal to the local ones by ETag) |
 | gebco | gebco-2024, gebco-2025, gebco-2026 | done (EPSG:4326, `elevation`) | done | direct | Republished 2026-11-28 from main `c764490` (A, O): fresh builds in `work/step5-<dataset>`, then the publish script's steps after the COG upload (the published COGs equal the local ones by ETag). `verify` and `verify-published` pass; every build file is published with the same ETag. The 48, 43 and 43 old Icechunk objects were deleted 2026-11-28 (CLI credentials); each store equals its build, and `verify-published` passes again. The COGs at the product root are not touched Collections republished 2026-11-29 (`stac`, then `publish-stac`, main `ba09768`): the step 5 build ran without the product's publish config, so the collections had relative hrefs and no `self` or viewer link. Now absolute, with the viewer link and `nodata` -32767 (datacube v2.3.0); the stores are unchanged |
-| oceancolour | esacci-oc-v6.0-{monthly, 5day}-{chlor_a, chlor_a_log10_bias, chlor_a_log10_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | Republished 2026-11-28 from main `7ab63b8` (A, O, V), built on the VM from the public COGs (`ESACCI_COG_ROOT=public`, plain clone), every step with `config/source-coop.sh`: `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each, six assertions applied to each (the base array and five overview levels). The sources are public HTTPS paths in place of Setonix scratch paths, and the coordinates are exact (LEDGER, 2026-11-28). `chlor_a_log10_bias` and `chlor_a_log10_rmsd` have a render; `chlor_a` has a log10 stretch, which a render cannot state. Old Icechunk objects deleted (115 monthly `chlor_a`, 80 each for the other monthly, 65 each 5-day); each store equals its build with nothing extra. The group catalog republished (`catalog.sh products/oceancolour config/source-coop.sh check publish`). The published `mdim.vrt` and Icechunk forms read anonymously as EPSG:4326 with the asserted transform |
-| oceancolour | esacci-oc-v6.0-{monthly, 5day}-{kd_490, kd_490_bias, kd_490_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | First published 2026-12-03, built on the VM from the public COGs (plain clone at `72fd574` with the documents): `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each. `kd_490` has a log10 stretch and no render; `kd_490_bias` and `kd_490_rmsd` have a render |
+| oceancolour | esacci-oc-v6.0-{monthly, 5day}-{chlor_a, chlor_a_log10_bias, chlor_a_log10_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | Republished 2026-11-28 from main `7ab63b8` (A, O, V), built on the VM from the public COGs (`ESACCI_COG_ROOT=public`, plain clone), every step with `config/source-coop.sh`: `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each, six assertions applied to each (the base array and five overview levels). The sources are public HTTPS paths in place of Setonix scratch paths, and the coordinates are exact (LEDGER, 2026-11-28). `chlor_a_log10_bias` and `chlor_a_log10_rmsd` have a render; `chlor_a` has a log10 stretch, which a render cannot state. Old Icechunk objects deleted (115 monthly `chlor_a`, 80 each for the other monthly, 65 each 5-day); each store equals its build with nothing extra. The group catalog republished (`catalog.sh products/oceancolour config/source-coop.sh check publish`). The published `mdim.vrt` and Icechunk forms read anonymously as EPSG:4326 with the asserted transform. Republished 2026-12-25 through the standing job (build `8a88e2f`), 117 SAME, 0 DIFFERENT for each |
+| oceancolour | esacci-oc-v6.0-{monthly, 5day}-{kd_490, kd_490_bias, kd_490_rmsd} | done (EPSG:4326, 6 documents) | done | direct (Acacia), viewer link | First published 2026-12-03, built on the VM from the public COGs (plain clone at `72fd574` with the documents): `verify` and `verify-published` 117 SAME, 0 DIFFERENT for each. `kd_490` has a log10 stretch and no render; `kd_490_bias` and `kd_490_rmsd` have a render. Republished 2026-12-25 through the standing job (build `8a88e2f`), 117 SAME, 0 DIFFERENT for each |
 | imos-tracking | meop-ctd-2024, meop-ctd-tags | n/a (profiles) | n/a | n/a (not a grid) | Nothing to republish |
 | imos-tracking | sattag-ctd-nrt | n/a (profiles) | n/a | n/a (not a grid) | First published 2026-12-25 from build `4926466` |
 | access-esm | access-esm1-6.historical.ocean-3d-temp-1mon-mean | n/a (tripolar ocean grid) | n/a | not drawable as an affine grid | Nothing to republish |
@@ -169,10 +169,10 @@ plain `xr.open_zarr(..., chunks=None)`.
   `py/ibcso_v1_cog.py`, `py/ibcso_chart.py`, `py/ibcso_background.py`).
   Its index was republished 2026-12-25 (build `90e074e`): three assertion
   documents (EPSG:3031), overview levels, the +inf `_FillValue`, a catalog
-  row. `verify` and `verify-published`: 297 SAME, 0 DIFFERENT each. Open: 13
-  objects of the 2026-11-03 index are still in `virtual/ibcso-v1/` (10
-  Icechunk, 3 per-array STAC items), referenced by nothing; the owner
-  column says `research`, a choice to confirm.
+  row. `verify` and `verify-published`: 297 SAME, 0 DIFFERENT each. The 13
+  leftover objects of the 2026-11-03 index (10 Icechunk, 3 per-array STAC
+  items) were deleted 2026-12-25 (Michael); the prefix equals the build.
+  Open: the owner column says `research`, a choice to confirm.
 - `multiscales` allows one pyramid per group, so the Icechunk root names
   `bed` only (first in name order); `ice_surface`, `rid` and `tid` levels
   are in the same `x<f>` groups, and GDAL lists overviews for `bed` alone.
@@ -486,7 +486,26 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
   (2026-12-03, from the branch): 2 min 57 s, all four current, status 0.
   Installed 2026-12-03 with `scron` (`05-raad.virtualize`), scrontab job
   54118184; first run Sunday 2026-12-06.
-  The indexes on source.coop are rebuilt from the COGs by hand.
+  The runs since then have not been checked from the VM.
+- The twelve ESA CCI indexes join the VM standing job
+  (`hpc/vm/standing.tsv`, 2026-12-25), built from the public COGs, so no
+  Setonix step is needed. Through the job by hand at `8a88e2f`: `check`
+  gives `current` for all twelve; `build` verifies each with 117 SAME, 0
+  DIFFERENT (21 min, four at a time). Each built `store.sqlite` equals the
+  published one in every table but `meta` (build time and commit).
+  Published through the job by hand on 2026-12-25 (Michael's go): all
+  twelve `verify-published` 117 SAME, 0 DIFFERENT, the group catalog
+  republished, 588 objects of the previous Icechunk repositories deleted
+  (64 for each 5-day dataset, 34 for each monthly). The Icechunk forms now
+  have the core `zstd` codec and the convention names `spatial` and `proj`.
+- #172 merged into `ibcso-v1-publish` after that branch had merged to
+  `main` (#171), so `main` lacked it. A second pull request takes it to
+  `main`; the Monday job pulls `main`, so it needs that merge first.
+- `standing.sh` needs 30 minutes of credentials in place of 120, and waits
+  for a renewal when less is left (`tests/standing_credentials.sh`). The
+  VM login of 2026-12-23 (CLI 0.4.1) was made without `--duration`, so
+  credentials last one hour, and the old minimum would have refused every
+  publish. Open: `source-coop login --port 8400 --duration 12h`, optional.
 - The grist verify read whole fields of `mdim.vrt` from the upstream
   server (LEDGER, 2026-11-29): about 26 minutes for ASI in `verify` and
   again in `verify-published`. `config/seaice-asi-amsr2.sh` now sets
@@ -540,7 +559,8 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
     the time, `20261209090000-JPL-...`), so the job logged "newest listed
     None". It now takes a time after a full date (`tests/behind_dates.py`).
     The decision did not depend on it.
-  - No job rebuilds the ESA CCI indexes or Bluelink. Both are current:
+  - No job rebuilt the ESA CCI indexes or Bluelink then (ESA CCI:
+    2026-12-25, above). Both were current:
     THREDDS ends at 2026-09 (monthly) and 2026-09-18 (5-day), as the
     stores do; BRAN ends at 2026-07, as the stores do. The Setonix COG
     job's runs of 2026-12-06 and 2026-12-13 were not checked from the VM.
