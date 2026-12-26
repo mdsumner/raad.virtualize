@@ -10,6 +10,7 @@
 ## the default memory per CPU. The job keeps one id across runs, so each
 ## run is a duplicate record:
 ##   sacct -D -j <jobid> --format=JobID,Start,Elapsed,MaxRSS
+## (a scrontab edit can change the id: find it with --name=esacci-cog-weekly)
 ## and --open-mode=append keeps every run's output in the one log file.
 #SCRON --job-name=esacci-cog-weekly
 #SCRON --account=pawsey1362

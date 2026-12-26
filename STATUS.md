@@ -486,7 +486,10 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
   (2026-12-03, from the branch): 2 min 57 s, all four current, status 0.
   Installed 2026-12-03 with `scron` (`05-raad.virtualize`), scrontab job
   54118184; first run Sunday 2026-12-06.
-  The runs since then have not been checked from the VM.
+  Runs of 2026-12-06, 12-13 and 12-20 completed with exit code 0 in under
+  3 minutes each (`sacct` on Setonix, 2026-12-25). The job id is 54308272
+  since 2026-12-08; next run Sunday 2026-12-27 00:47 AWST. Look it up by
+  name, as the id can change (LEDGER, 2026-12-25).
 - The twelve ESA CCI indexes join the VM standing job
   (`hpc/vm/standing.tsv`, 2026-12-25), built from the public COGs, so no
   Setonix step is needed. Through the job by hand at `8a88e2f`: `check`
@@ -499,8 +502,9 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
   (64 for each 5-day dataset, 34 for each monthly). The Icechunk forms now
   have the core `zstd` codec and the convention names `spatial` and `proj`.
 - #172 merged into `ibcso-v1-publish` after that branch had merged to
-  `main` (#171), so `main` lacked it. A second pull request takes it to
-  `main`; the Monday job pulls `main`, so it needs that merge first.
+  `main` (#171), so `main` lacked it; #174 took it to `main` on
+  2026-12-25. First scheduled run with the twelve: Monday 2026-12-28
+  04:00 UTC.
 - `standing.sh` needs 30 minutes of credentials in place of 120, and waits
   for a renewal when less is left (`tests/standing_credentials.sh`). The
   VM login of 2026-12-23 (CLI 0.4.1) was made without `--duration`, so
@@ -563,7 +567,7 @@ rebuild jobs for the `append` datasets, is `hpc/vm/standing.sh` over
     2026-12-25, above). Both were current:
     THREDDS ends at 2026-09 (monthly) and 2026-09-18 (5-day), as the
     stores do; BRAN ends at 2026-07, as the stores do. The Setonix COG
-    job's runs of 2026-12-06 and 2026-12-13 were not checked from the VM.
+    job's runs of 2026-12-06 and 2026-12-13 completed (above).
 
 First run, 2026-11-28/29 on the VM, all 31 datasets, read anonymously: 29
 pass, 2 partial, 0 fail.
