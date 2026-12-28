@@ -5,7 +5,7 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-25.
+Last updated 2026-12-28.
 
 ## Pull requests in flight
 
@@ -202,6 +202,29 @@ plain `xr.open_zarr(..., chunks=None)`.
 
 Publishing:
 
+- Stores in Sydney (2026-12-28, to explore; nothing copied).
+  `ausantarctic-scratch` has a second, empty data connection,
+  ap-southeast-2; us-west-2 stays primary (LEDGER, 2026-12-28).
+  - The proxy serves the primary only, so making Sydney primary before the
+    objects are there breaks the scratch product's public URLs. A new
+    product created on the Sydney connection avoids that;
+    `oceancolour-l3bin` is one.
+  - First candidates: the IMOS stores whose sources are in `imos-data`
+    (ap-southeast-2), where the index and the chunks would then share a
+    region. For other virtual stores only the index reads change region.
+  - Bluelink, a material copy (Michael, 2026-12-28; for later): the chunks
+    themselves in Sydney, not an index over NCI THREDDS. Targeted examples
+    only; the indexes over THREDDS stay. To settle first:
+    the variables and years, the total size, the licence terms for
+    redistribution, and whether the source chunks are kept or rechunked.
+  - To find out: whether objects can be written to a connection that is not
+    primary, and the read time of one store from each region.
+  - Paths that name the us-west-2 bucket and need an edit if a store they
+    read moves: `docs/reading-published-stores.md`,
+    `examples/read_bluelink_icechunk.py`, two `docs/examples/bluelink-*`
+    pages, `products/imos-tracking/README.md` and the CORS list in
+    `docs/viewer/index.html`. The old objects stay, so a missed path reads
+    the old copy with no error.
 - Every Icechunk republish leaves the previous build's objects behind (new
   local repository per build, random object names). They are removable now
   (`s3_sync.py --delete` with CLI credentials). Committing into the
