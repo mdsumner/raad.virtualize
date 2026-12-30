@@ -146,7 +146,9 @@ qsub -P ab12 -l storage=$ST \
 
 Without `DAYS` the same commands make the full series. `DAYS` puts a test in
 a dataset of its own (`...-surface-test-20240101-20240131`). Either job
-continues where it stopped when submitted again. The push stops unless the
+continues where it stopped when submitted again. Each step adds its time to
+`timings.tsv` in the work folder, for the table in
+`products/bluelink-surface/README.md`. The push stops unless the
 product's primary connection is ap-southeast-2 and `SOURCECOOP_PRODUCTION=1`
 is given; the terms for redistributing BRAN output are to be settled first
 (STATUS.md).

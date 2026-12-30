@@ -214,13 +214,14 @@ Publishing:
     region. For other virtual stores only the index reads change region.
   - Bluelink, a material copy (Michael, 2026-12-30): surface `temp`, daily,
     1993 on, 44 GB, in a product of its own (`ausantarctic/bluelink-surface`
-    proposed, not created) beside the virtual stores, which stay and still
+    created 2026-12-30, unlisted, empty) beside the virtual stores, which stay and still
     need a permanent home. Jobs: `hpc/nci/bluelink-pack.pbs` and
     `bluelink-push.pbs` (hpc/nci/README.md), tested on the VM for January
     2024 over THREDDS and against a local S3 server; not run on Gadi. To
     settle before a push: the terms for redistributing BRAN output (none
     found in the files or the DOI record; NCI's catalogue answered 503 on
-    2026-12-30), and the product README. Open: a second copy chunked along
+    2026-12-30), and the terms line of the product
+    README (`products/bluelink-surface/`, with a table for the job times). Open: a second copy chunked along
     time for point series.
   - To find out: whether objects can be written to a connection that is not
     primary, and the read time of one store from each region.

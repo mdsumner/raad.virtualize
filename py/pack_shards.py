@@ -6,6 +6,7 @@ a native Zarr v3 store with the source's chunks, packed into shards.
          [--source-remap FROM=TO]
   python py/pack_shards.py check OUT [--store URL] [--days-checked 12]
          [--source-remap FROM=TO]
+  python py/pack_shards.py refs  OUT --base /vsicurl/URL
 
 FLAT is a flat refs store (arrays.json, refs_<array>.parquet and
 sources.parquet) of an array with dims (time, level, y, x), chunked one time
@@ -29,6 +30,12 @@ time, both sides of every change of source directory (BRAN2020 to BRAN2023)
 and random times. --store checks a published copy of OUT/zarr. A pass on the
 local copy writes OUT/check.json.
 
+refs writes the virtual forms over the store's own objects: OUT/flat, byte
+references with the offset and length of each chunk inside its shard, and
+OUT/mdim.vrt, a GDAL multidimensional VRT. BASE is where OUT/zarr will be
+read (the VRT needs none, its path is relative). A day read through each is
+compared with the store first. check --vrt reads a published mdim.vrt too.
+
 --source-remap rewrites a path prefix to read the sources elsewhere, e.g.
 /g/data/gb6/=/vsicurl/https://thredds.nci.org.au/thredds/fileServer/gb6/
 """
@@ -47,6 +54,7 @@ from concurrent.futures import ThreadPoolExecutor
 import google_crc32c
 import numcodecs
 import numpy as np
+import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
@@ -383,11 +391,110 @@ def cmd_check(a):
         bad += bool(off)
         print(f"check: {EPOCH + dt.timedelta(days=int(stime[t]))} level {lev} "
               f"{'DIFFERENT in ' + ', '.join(off) if off else 'SAME'} {os.path.basename(src)}", flush=True)
+    if a.vrt:
+        t = plan.nt // 2
+        same = np.array_equal(vrt_day(a.vrt, plan, t), z[t, 0])
+        bad += not same
+        print(f"check: {a.vrt} {'SAME' if same else 'DIFFERENT'}")
+        days.add("vrt")
     print(f"check: {len(days) - bad} SAME, {bad} DIFFERENT at {where}")
     if bad:
         sys.exit(1)
     if not a.store:
         json.dump({"days": len(days), "different": 0}, open(os.path.join(a.out, "check.json"), "w"))
+
+
+def vrt_day(path, plan, t):
+    """Time T of the first level, through a multidimensional VRT."""
+    from osgeo import gdal
+    gdal.UseExceptions()
+    ds = gdal.OpenEx(path, gdal.OF_MULTIDIM_RASTER)
+    v = ds.GetRootGroup().OpenMDArray(plan.array)
+    return v.ReadAsArray(array_start_idx=[t, 0, 0, 0], count=[1, 1, *plan.shape[2:]]).reshape(plan.shape[2:])
+
+
+def cmd_refs(a):
+    import zarr
+    from osgeo import gdal
+    gdal.UseExceptions()
+    plan = saved_plan(a.out)
+    local, base, dest = os.path.join(a.out, "zarr"), a.base.rstrip("/"), os.path.join(a.out, "flat")
+    g = zarr.open_group(local, mode="r")
+    mid = plan.nt // 2
+    day = g[plan.array][mid, 0]
+
+    # flat: the chunk index of every shard, as a table
+    shape = (plan.nt, plan.nl, plan.per_day)
+    off, size = np.empty(shape, "i8"), np.empty(shape, "i8")
+    sources, sizes = [], []
+    tail = 16 * plan.slots + 4
+    for s in range(plan.nshard):
+        for lev in range(plan.nl):
+            f = os.path.join(local, plan.key(s, lev))
+            n = min(plan.sd, plan.nt - s * plan.sd)
+            if not whole_shard(f, plan.slots, n * plan.per_day):
+                die(f"{f}: not a whole shard; run pack again")
+            total = os.path.getsize(f)
+            idx = np.frombuffer(get_range(f, total - tail, tail - 4), dtype="<u8")
+            idx = idx.reshape(plan.sd, plan.per_day, 2)[:n].astype("i8")
+            off[s * plan.sd:s * plan.sd + n, lev], size[s * plan.sd:s * plan.sd + n, lev] = idx[..., 0], idx[..., 1]
+            sources.append(f"{base}/{plan.key(s, lev)}")
+            sizes.append(total)
+    f = os.path.join(local, plan.key(mid // plan.sd, 0))
+    blosc = numcodecs.Blosc()
+    got = [np.frombuffer(blosc.decode(get_range(f, int(o), int(n))), "<i2").reshape(plan.row["chunks"][2:])
+           for o, n in zip(off[mid, 0], size[mid, 0])]
+    got = np.block([[got[y * plan.nx + x] for x in range(plan.nx)] for y in range(plan.ny)])
+    if not np.array_equal(got, day):
+        die("a day read through the flat refs differs from the store")
+    os.makedirs(dest, exist_ok=True)
+    t, z, c = (v.ravel() for v in np.indices(shape))
+    n = len(t)
+    which = pa.array((t // plan.sd) * plan.nl + z)
+    pq.write_table(pa.table({
+        "dim_0": t, "dim_1": z, "dim_2": c // plan.nx, "dim_3": c % plan.nx, "present": np.ones(n, "i1"),
+        "path": pa.DictionaryArray.from_arrays(which, pa.array(sources)).cast(pa.string()),
+        "offset": off.ravel(), "size": size.ravel(),
+        "info": pa.array(["COMPRESSION=BLOSC; ENDIANNESS=LITTLE"] * n), "data": pa.nulls(n, pa.binary())}),
+        os.path.join(dest, f"refs_{plan.array}.parquet"), compression="zstd")
+    m = len(sources)
+    pq.write_table(pa.table({"source_id": np.arange(1, m + 1), "source": sources, "size": sizes,
+                             "mtime": pa.nulls(m, pa.int64()), "etag": pa.nulls(m, pa.string())}),
+                   os.path.join(dest, "sources.parquet"), compression="zstd")
+    doc = json.loads(json.dumps(plan.doc))
+    doc["arrays"] = [r for r in doc["arrays"] if r["array"] in (plan.array, *plan.dims)]
+    for r in doc["arrays"]:
+        # the store's attributes, but a plain _FillValue on the data array
+        r["attrs"] = dict(g[r["array"]].attrs)
+        r["shape"] = list(g[r["array"]].shape)
+        if r["array"] == plan.array:
+            r["codec"] = {"compressor": {"id": "blosc", "cname": BLOSC["cname"], "clevel": BLOSC["clevel"],
+                                         "shuffle": 1, "blocksize": 0}, "filters": None}
+            r["summary"] = {"chunks": n, "present": n, "absent": 0, "bytes": int(size.sum())}
+        else:
+            r["chunks"] = r["shape"]
+            if r["array"] == plan.dims[0]:
+                r["affine"]["start"] = float(plan.time[0])
+            else:  # the values of the source, which are not quite regular
+                r.update(storage="inline", affine=None, values=g[r["array"]][:].tolist())
+    doc["remap"] = [{"target": "public", "prefix": "/vsicurl/https://", "replacement": "https://"}]
+    doc["meta"] = {k: v for k, v in doc["meta"].items() if k not in ("plan", "config", "dataset")}
+    doc["meta"].update(dataset=a.dataset, copied_from=plan.doc["meta"]["dataset"],
+                       created=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"))
+    json.dump(doc, open(os.path.join(dest, "arrays.json"), "w"), indent=2)
+
+    # mdim.vrt: its source is the store beside it, a relative path, so
+    # it reads the store wherever the two are together
+    vrt = os.path.join(a.out, "mdim.vrt")
+    gdal.MultiDimTranslate(vrt, local, format="VRT")
+    # over HTTP GDAL does not recognize a bare folder, so it names zarr.json
+    xml, was = open(vrt).read(), 'relativetoVRT="1">zarr</SourceFilename>'
+    if was not in xml:
+        die(f"{vrt}: the source is not the relative path zarr")
+    open(vrt, "w").write(xml.replace(was, was.replace("zarr<", "zarr/zarr.json<")))
+    if not np.array_equal(vrt_day(vrt, plan, mid), day):
+        die("a day read through mdim.vrt differs from the store")
+    print(f"refs: {n} refs into {m} shards in {dest}; {vrt}")
 
 
 def main():
@@ -408,7 +515,13 @@ def main():
     c.add_argument("--store", default="")
     c.add_argument("--days-checked", type=int, default=12)
     c.add_argument("--seed", type=int, default=1)
+    c.add_argument("--vrt", default="", help="an mdim.vrt to compare with the store too")
     c.set_defaults(run=cmd_check)
+    r = sub.add_parser("refs")
+    r.add_argument("out")
+    r.add_argument("--base", required=True)
+    r.add_argument("--dataset", required=True)
+    r.set_defaults(run=cmd_refs)
     for s in (q, c):
         s.add_argument("--source-remap", action="append", default=[], metavar="FROM=TO")
     a = p.parse_args()

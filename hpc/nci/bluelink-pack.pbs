@@ -34,13 +34,18 @@ source hpc/nci/bluelink-surface.sh
 INDEX=${INDEX:-$WORK/index}
 FLAT_URL=${FLAT_URL:-https://data.source.coop/ausantarctic/ausantarctic-scratch/bluelink/bluelink-daily-$BLUELINK_VAR/flat}
 mkdir -p "$INDEX" "$WORK/out"
-for f in arrays.json sources.parquet "refs_$BLUELINK_VAR.parquet"; do
-  [ -f "$INDEX/$f" ] || { curl -fsS --retry 5 -o "$INDEX/$f.part" "$FLAT_URL/$f"; mv "$INDEX/$f.part" "$INDEX/$f"; }
-done
+fetch_index() {
+  local f
+  for f in arrays.json sources.parquet "refs_$BLUELINK_VAR.parquet"; do
+    [ -f "$INDEX/$f" ] || { curl -fsS --retry 5 -o "$INDEX/$f.part" "$FLAT_URL/$f" && mv "$INDEX/$f.part" "$INDEX/$f"; } || return 1
+  done
+}
+timed index fetch_index
 run() { singularity exec -B /g/data,/scratch "$SIF" python3 py/pack_shards.py "$@"; }
 REMAP=(${SOURCE_READ_REMAP:+--source-remap "$SOURCE_READ_REMAP"})
-run pack "$INDEX" "$WORK/out" --array "$BLUELINK_VAR" --levels "$LEVELS" \
+timed pack run pack "$INDEX" "$WORK/out" --array "$BLUELINK_VAR" --levels "$LEVELS" \
   ${DAYS:+--days "$DAYS"} --workers "${WORKERS:-4}" ${REMAP[@]+"${REMAP[@]}"}
-run check "$WORK/out" --days-checked "${CHECK_DAYS:-24}" ${REMAP[@]+"${REMAP[@]}"}
+timed check run check "$WORK/out" --days-checked "${CHECK_DAYS:-24}" ${REMAP[@]+"${REMAP[@]}"}
 du -sh "$WORK/out/zarr"
+cat "$WORK/timings.tsv"
 echo "packed and checked: $WORK/out/zarr"
