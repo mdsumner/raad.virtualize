@@ -1,0 +1,66 @@
+#!/bin/bash
+#PBS -q copyq
+#PBS -l ncpus=1
+#PBS -l mem=8GB
+#PBS -l walltime=03:00:00
+#PBS -l wd
+#PBS -j oe
+#PBS -N bluelink-push
+## Material copy of Bluelink, job 2 of 2: upload the store of bluelink-pack.pbs
+## to a source.coop product in Sydney with flat refs and an mdim.vrt over it, compare every object's ETag with its
+## file, then compare whole days read back anonymously with the netCDF.
+## Same -P, storage, DAYS, LEVELS and BLUELINK_VAR as the pack job.
+##   DRY_RUN=1 bash hpc/nci/bluelink-push.pbs     (login node: target and checks, no keys)
+##   qsub -P ab12 -l storage=gdata/gb6+gdata/ab12+scratch/ab12 \
+##     -v DAYS=2024-01-01:2024-01-31,SOURCECOOP_PRODUCTION=1,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,AWS_SESSION_TOKEN \
+##     hpc/nci/bluelink-push.pbs
+## SOURCECOOP_PRODUCTION=1 is the maintainer's go: the product is public, and
+## the terms for redistributing BRAN output are to be settled first (STATUS).
+## The keys last one hour, so submit when they are fresh and the pack is done.
+## If they expire, submit again with new ones: uploaded files are skipped. The
+## root zarr.json goes up last, so a part upload does not open as a store.
+##   SOURCECOOP_REPO   default ausantarctic/bluelink-surface
+##   UPLOADS           files at a time, default 8
+set -euo pipefail
+source hpc/nci/bluelink-surface.sh
+export SOURCECOOP_REPO=${SOURCECOOP_REPO:-ausantarctic/bluelink-surface}
+OUT=$WORK/out
+[ -f "$OUT/zarr/zarr.json" ] && [ -f "$OUT/check.json" ] || {
+  echo "no packed and checked store in $OUT: run bluelink-pack.pbs with the same settings" >&2; exit 1; }
+SOURCECOOP_PREFIX=$DATASET
+[ "${DRY_RUN:-0}" != 1 ] || SOURCECOOP_PRODUCTION=1   # names only, nothing is written
+source config/source-coop.sh
+PUBLIC=${PUBLIC:-https://$SOURCECOOP_ENDPOINT/$SOURCECOOP_REPO/$DATASET/zarr}
+## the proxy writes to the product's primary connection only
+api=$(curl -fsS --retry 3 "https://source.coop/api/v1/products/$SOURCECOOP_REPO") || {
+  echo "$SOURCECOOP_REPO: no such product, or not visible" >&2; exit 1; }
+primary=$(sed -n 's/.*"primary_mirror" *: *"\([^"]*\)".*/\1/p' <<<"$api")
+[ "$primary" = aws-opendata-ap-southeast-2 ] || {
+  echo "$SOURCECOOP_REPO: primary connection is '$primary', not Sydney (aws-opendata-ap-southeast-2)" >&2; exit 1; }
+echo "push $OUT/zarr ($(find "$OUT/zarr" -type f | wc -l) files, $(du -sh "$OUT/zarr" | cut -f1)) to $PUBLISH ($primary)"
+[ "${DRY_RUN:-0}" != 1 ] || exit 0
+: "${AWS_ACCESS_KEY_ID:?pass the product keys with -v}" "${AWS_SECRET_ACCESS_KEY:?pass the product keys with -v}" \
+  "${AWS_SESSION_TOKEN:?source.coop keys need AWS_SESSION_TOKEN in -v}"
+module load singularity
+export SINGULARITYENV_PYTHONNOUSERSITE=1
+SIF=${SIF:-/g/data/$PROJECT/$USER/sif_lib/gdal-r-python-extras_latest.sif}
+run() { singularity exec -B /g/data,/scratch "$SIF" python3 "$@"; }
+## the virtual forms over the store's own objects: flat refs and mdim.vrt
+timed refs run py/pack_shards.py refs "$OUT" --base "/vsicurl/$PUBLIC" --dataset "$DATASET"
+sync() {
+  local f
+  for f in zarr flat mdim.vrt; do
+    run py/s3_sync.py "$OUT/$f" "$PUBLISH/$f" --skip-same-size --workers "${UPLOADS:-8}" || return 1
+  done
+}
+timed push sync
+## again: every file is now up with the same size and ETag
+compare() { sync | tee "$WORK/push-again.txt"; }
+timed compare compare
+[ "$(grep -c '^s3_sync: 0 files' "$WORK/push-again.txt")" = 3 ] || { echo "some files differ after the upload" >&2; exit 1; }
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+timed read-back run py/pack_shards.py check "$OUT" --store "$PUBLIC" --days-checked 6 --seed 2 \
+  --vrt "/vsicurl/${PUBLIC%/zarr}/mdim.vrt" \
+  ${SOURCE_READ_REMAP:+--source-remap "$SOURCE_READ_REMAP"}
+cat "$WORK/timings.tsv"
+echo "published: $PUBLIC"

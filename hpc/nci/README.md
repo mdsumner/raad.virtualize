@@ -118,3 +118,37 @@ shorter list is stopped (`qdel`) and started again.
 `STANDING_ONCE=1` without submitting the next run; drop both to start the
 chain. `qselect -N rv-standing -u $USER` shows the queued run; `qdel` it to
 stop. Settings are in the header of `standing.pbs`.
+
+## Material copy of the Bluelink surface
+
+`bluelink-pack.pbs` and `bluelink-push.pbs` copy the values, not
+references: the top level of a daily variable, 1993 on, as one sharded
+Zarr v3 store (`py/pack_shards.py`). The published flat index gives the
+place of each chunk in `/g/data/gb6`, so only those bytes are read. For
+surface `temp` that is 44 GB in 384 shards of 32 days.
+
+| Script | Steps |
+|---|---|
+| `bluelink-pack.pbs` | fetch the index, pack to `/scratch`, compare whole days with the netCDF |
+| `bluelink-push.pbs` | upload to a source.coop product in Sydney, compare ETags, compare days read back anonymously |
+
+Both run on copyq. One month first, with `ab12` replaced by the project:
+
+```
+ST=gdata/gb6+gdata/ab12+scratch/ab12
+qsub -P ab12 -l storage=$ST -v DAYS=2024-01-01:2024-01-31 hpc/nci/bluelink-pack.pbs
+DAYS=2024-01-01:2024-01-31 DRY_RUN=1 bash hpc/nci/bluelink-push.pbs
+# with fresh keys exported
+qsub -P ab12 -l storage=$ST \
+  -v DAYS=2024-01-01:2024-01-31,SOURCECOOP_PRODUCTION=1,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,AWS_SESSION_TOKEN \
+  hpc/nci/bluelink-push.pbs
+```
+
+Without `DAYS` the same commands make the full series. `DAYS` puts a test in
+a dataset of its own (`...-surface-test-20240101-20240131`). Either job
+continues where it stopped when submitted again. Each step adds its time to
+`timings.tsv` in the work folder, for the table in
+`products/bluelink-surface/README.md`. The push stops unless the
+product's primary connection is ap-southeast-2 and `SOURCECOOP_PRODUCTION=1`
+is given; the terms for redistributing BRAN output are to be settled first
+(STATUS.md).
