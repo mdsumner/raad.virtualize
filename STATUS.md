@@ -5,7 +5,7 @@ flight, the republish queue, open issues, decisions and dangling threads. A
 PR that starts, finishes or parks a thread updates this file. Facts learned
 on the way, each with its check, are in [LEDGER.md](LEDGER.md).
 
-Last updated 2026-12-28.
+Last updated 2026-12-30.
 
 ## Pull requests in flight
 
@@ -212,11 +212,16 @@ Publishing:
   - First candidates: the IMOS stores whose sources are in `imos-data`
     (ap-southeast-2), where the index and the chunks would then share a
     region. For other virtual stores only the index reads change region.
-  - Bluelink, a material copy (Michael, 2026-12-28; for later): the chunks
-    themselves in Sydney, not an index over NCI THREDDS. Targeted examples
-    only; the indexes over THREDDS stay. To settle first:
-    the variables and years, the total size, the licence terms for
-    redistribution, and whether the source chunks are kept or rechunked.
+  - Bluelink, a material copy (Michael, 2026-12-30): surface `temp`, daily,
+    1993 on, 44 GB, in a product of its own (`ausantarctic/bluelink-surface`
+    proposed, not created) beside the virtual stores, which stay and still
+    need a permanent home. Jobs: `hpc/nci/bluelink-pack.pbs` and
+    `bluelink-push.pbs` (hpc/nci/README.md), tested on the VM for January
+    2024 over THREDDS and against a local S3 server; not run on Gadi. To
+    settle before a push: the terms for redistributing BRAN output (none
+    found in the files or the DOI record; NCI's catalogue answered 503 on
+    2026-12-30), and the product README. Open: a second copy chunked along
+    time for point series.
   - To find out: whether objects can be written to a connection that is not
     primary, and the read time of one store from each region.
   - Paths that name the us-west-2 bucket and need an edit if a store they
